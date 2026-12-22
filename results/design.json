@@ -1,0 +1,1037 @@
+{
+  "seed": 220126,
+  "n": 512,
+  "velocity_step": 0.002,
+  "design": [
+    {
+      "case": "uniform_2",
+      "inference": {
+        "n": 2,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 2,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "uniform_4",
+      "inference": {
+        "n": 4,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 4,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "uniform_8",
+      "inference": {
+        "n": 8,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 8,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "uniform_16",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "uniform_32",
+      "inference": {
+        "n": 32,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 32,
+        "f0": 5000000.0,
+        "prfs": [
+          4000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual5_2",
+      "inference": {
+        "n": 2,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 2,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual5_4",
+      "inference": {
+        "n": 4,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 4,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual5_8",
+      "inference": {
+        "n": 8,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 8,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual5_16",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual5_32",
+      "inference": {
+        "n": 32,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 32,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          5000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual45_2",
+      "inference": {
+        "n": 2,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 2,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual45_4",
+      "inference": {
+        "n": 4,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 4,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual45_8",
+      "inference": {
+        "n": 8,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 8,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual45_16",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "dual45_32",
+      "inference": {
+        "n": 32,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 32,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "tissue_db_0",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "tissue_db_1",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 20,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 20,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "tissue_db_2",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 40,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 40,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "tissue_db_3",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 60,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 60,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "snr_db_0",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "snr_db_1",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 10,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 10,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "snr_db_2",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 40,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 40,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "coherence_0",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.0005,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.0005,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "coherence_1",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.01,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.01,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "f0_0",
+      "inference": {
+        "n": 16,
+        "f0": 8000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 8000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "prfs_0",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          2000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          2000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "prfs_1",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          10000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          10000
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "tissue_speeds_0",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          0.0
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          0.0
+        ]
+      }
+    },
+    {
+      "case": "wrong_tissue",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          0.0
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    },
+    {
+      "case": "off_grid",
+      "inference": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      },
+      "simulation": {
+        "n": 16,
+        "f0": 5000000.0,
+        "prfs": [
+          4000,
+          4500
+        ],
+        "tissue_db": 30.0,
+        "snr_db": 20.0,
+        "coherence": 0.002,
+        "tissue_speeds": [
+          -0.008,
+          0.0,
+          0.008
+        ]
+      }
+    }
+  ]
+}

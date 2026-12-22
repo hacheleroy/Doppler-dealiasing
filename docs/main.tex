@@ -1,12 +1,16 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=21mm,top=18mm,bottom=18mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amsfonts,booktabs,xcolor}
+\usepackage{graphicx,lmodern,amsmath,amsfonts,booktabs,xcolor}
 \definecolor{ink}{HTML}{152F46}
 \definecolor{accent}{HTML}{006F68}
 \definecolor{muted}{HTML}{486276}
 \usepackage[colorlinks=true,urlcolor=accent]{hyperref}
 \pagestyle{empty}
+\graphicspath{{./}{../results/}}
+\newcommand{\panel}[2]{\par\vspace{3pt}\noindent\includegraphics[width=\linewidth]{#1}\par
+{\small\color{muted}#2\par}}
+\newcommand{\sourceline}[2]{\sources{\href{https://github.com/hacheleroy/#1}{#1}\hfill #2 \hfill \thepage\ / 2}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
 \setlength{\emergencystretch}{1.5em}
@@ -19,41 +23,34 @@
 \newcommand{\sources}[1]{\par\vfill{\color{muted}\hrule}\vspace{4pt}{\sffamily\small #1\par}}
 \linespread{1.09}\begin{document}
 \color{ink}
-\headnote{02\enspace DOPPLER}{Doppler dealiasing with short ensembles}{Analytic reference}
+\headnote{02\enspace DOPPLER}{Dealiasing short Doppler packets}{Synthetic complex IQ}
 
-\textbf{When does the acquisition determine the alias order?} A one-pixel calculation now gives a reference answer for two competing velocities. The next experiment must introduce moving tissue and finite blood coherence. No joint inference on measured IQ has been evaluated.
+\textbf{The choice of pulse times determines which velocities can be distinguished.} With 16 pulses at 5 MHz, alternating 4 and 4.5 kHz recovered the correct alias order in 439 of 512 packets. Uniform 4 kHz recovered it in 81. Allowing tissue motion in the likelihood was essential for reliable uncertainty estimates.
 
-\block{The ambiguity in a single measurement}
-For a pulse-echo system with carrier $f_0$, sound speed $c$ and pulse repetition frequency $F$, define positive axial velocity $v$ to produce a positive phase increment. With one coherent blood component, the noiseless phase is
+\panel{doppler_benchmark.png}{\textbf{Figure 1.} Each row in A has its own vertical scale. The same underlying velocity and normalized random draws produce one or more narrow peaks, depending on timing. B and C summarize 512 simulated packets per setting. The red cross uses the 4/4.5 kHz data with an incorrect stationary-tissue assumption.}
+
+\block{Why a second frequency can still leave two peaks}
+At pulse repetition frequency $F$, the phase increment wraps modulo $2\pi$ and velocities separated by $cF/(2f_0)$ coincide. With $c=1540$ m/s and $f_0=5$ MHz, the period is 0.616 m/s at 4 kHz. A shift that preserves both phases repeats every 3.080 m/s for 4/5 kHz and 5.544 m/s for 4/4.5 kHz. Only the latter exceeds the full 4 m/s prior span. Thus $+1.400$ and $-1.680$ m/s remain indistinguishable at 4/5 kHz. Noise and decorrelation can still cause errors when no exact alias remains.
+
+\sourceline{Doppler-dealiasing}{Experiment and timing}
+\newpage
+\headnote{02\enspace DOPPLER}{How much does tissue motion matter?}{Model and controls}
+
+\block{Exact posterior on a finite grid}
+At times $t_i$, let $a_i(v)=\exp(4\pi\mathrm{i} f_0 v t_i/c)$ and $D_v=\mathrm{diag}(a(v))$. The unfiltered packet is the sum of independent circular complex Gaussian blood, tissue and noise terms. The model integrates out their amplitudes with covariance
 \[
-  \phi_F(v)=\operatorname{wrap}_{[-\pi,\pi)}\!\left(\frac{4\pi f_0v}{cF}\right),
-  \qquad v_k=\frac{cF}{4\pi f_0}(\phi+2\pi k),\quad k\in\mathbb{Z}.
+ C_{vu}=D_v R D_v^* + P_t a(u)a(u)^* + P_e I,\qquad
+ R_{ij}=\exp(-|t_i-t_j|/\tau).
 \]
-At $f_0=5$ MHz, $c=1540$ m/s and $F=4$ kHz, the Nyquist speed is 0.308 m/s. Velocities separated by 0.616 m/s give identical phase. More pulses at the same spacing cannot separate these ideal tones.
+We average $\exp(-y^*C_{vu}^{-1}y)/\det C_{vu}$ over equally likely tissue speeds $u\in\{-8,0,8\}$ mm/s and normalize over 2,001 equally likely blood speeds from $-2$ to $2$ m/s. Default settings use $\tau=2$ ms, a 30 dB tissue-to-blood power ratio and 20 dB blood SNR. The reference alias order is $\lfloor v/0.616+1/2\rfloor$ at 4 kHz. The model selects the order with the highest summed probability.
 
-\block{A two-velocity reference calculation}
-The two candidates have equal prior mass. We set each observation to the phase predicted at $+0.400$ m/s and assign independent von Mises phase errors with concentration 10. For observations $y_j$, the likelihood is proportional to $\exp\{10\sum_j\cos[y_j-\phi_{F_j}(v)]\}$.
+\panel{doppler_controls.png}{\textbf{Figure 2.} Alternating 4/4.5 kHz, 16 pulses. Kasai uses only 4 kHz intervals. The lag fit combines all adjacent products. Centering removes the packet mean. The light bar uses the true tissue signal. Reliability groups contain 64 packets each, sorted by confidence.}
 
-\smallskip
-{\sffamily\small\renewcommand{\arraystretch}{1.2}
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
-\toprule
-Measurements & $P(v=-0.216\ \mathrm{m/s})$ & $P(v=+0.400\ \mathrm{m/s})$\\
-\midrule
-4 kHz only & 0.5000 & 0.5000\\
-4 and 5 kHz & 0.0010 & \textbf{0.9990}\\
-\bottomrule
-\end{tabular*}\par}
-The second timing separates this pair under the assumed model. The number 0.9990 is a posterior probability for a constructed observation. It gives no estimate of success on patients.
+\block{Accuracy and calibration}
+The posterior mean achieved 0.288 m/s RMSE, versus 0.949 for the centered two-rate lag fit and 0.260 for the lag fit with perfect tissue removal. At 4/5 kHz, alias accuracy reached 76.2\%, yet the mean RMSE remained 1.017 m/s because some alternatives are far apart.
 
-\block{First experiment on unfiltered complex IQ}
-\textbf{Simulate.} Generate $y_n=b_n(v)+t_n+\epsilon_n$ with blood, moving tissue and noise. Vary packet length, coherence, tissue-to-blood ratio and actual pulse times. Keep single-PRF indistinguishable pairs as controls. Derive alias order from velocity and a reference PRF to avoid counting the same explanation twice.
+Fixing $u=0$ in inference on the same moving-tissue packets reduced nominal 95\% interval coverage from 95.9\% to 31.6\% as mean width shrank from 0.558 to 0.199 m/s. With continuously sampled velocities, the matched 4/4.5 kHz model covered 94.7\%. These are single-pixel simulations with known powers and coherence.
 
-\textbf{Compare.} Evaluate lag-one autocorrelation after a fixed clutter filter, spatial unwrapping and joint inference on matched acquisitions. Score alias probabilities by log loss and reliability. Report velocity RMSE, near-wall bias, interval coverage and width. A confident preference on identical data with equal priors is a failure.
-
-\textbf{Check transfer.} Inspect timestamps, transmit grouping, demodulation and sign on one Waterloo carotid sequence. Split by subject. The 93 acquisitions from eight participants include processed flow estimates, which can support comparisons but cannot certify true alias order.
-
-\sources{\href{https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/waterloo-carotid}{Open-H-RF / Waterloo carotid}\hfill
-\href{https://doi.org/10.1016/j.ultras.2026.108126}{XDoppler}\hfill
-\texttt{Doppler-dealiasing / reference.py}}
+\textbf{Next experiment.} Vary the tissue spectrum and infer its width. Test a spatial flow profile before transfer to \href{https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/waterloo-carotid}{Waterloo carotid RF}, where reference flow fields are algorithmic estimates.
+\sourceline{Doppler-dealiasing}{30 settings \enspace / \enspace 512 packets per setting}
 \end{document}
