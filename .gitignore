@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.pytest_cache/
+data/
+outputs/
+*.h5
+*.hdf5
+*.mat
+*.npy
+*.npz
+*.arrow
