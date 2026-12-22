@@ -35,6 +35,12 @@ At a 5 MHz carrier frequency and a sound speed of 1,540 m/s, the same phase patt
 
 </details>
 
+## Can we learn tissue motion from unlabelled echoes?
+
+In a [separate simulation](docs/learn_motion.md), tissue velocity varies continuously. At 30 dB tissue-to-blood power, refining the tissue grid from 2 to 0.125 mm/s raised coverage of the 95% blood-velocity intervals from **52.1% to 96.3%**. On the fine grid, learning the probabilities of tissue velocities from 512 other packets produced no clear gain in alias-order Brier score over uniform weights.
+
+[Train and evaluate on CPU](docs/learn_motion.md#reproduce-on-cpu) · [Code](learn_motion.py) · [Results](results/learn_motion/metrics.json)
+
 ## Try it yourself
 
 From the repository root, run the [two-velocity example](reference.py) with Python alone.
