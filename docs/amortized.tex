@@ -1,0 +1,27 @@
+\clearpage\normalsize
+\section{What does faster inference cost in accuracy?}
+A direct calculation can resolve several velocity peaks but must evaluate many tissue models for each packet. We trained a network to output the entire velocity distribution in a single pass. This experiment uses a separate, coarser grid so that we can train and test on CPU.
+
+\paragraph{Teacher and student.}
+The teacher averages complex Gaussian likelihoods over 27 combinations of tissue mean, spectral width and power. It uses 201 equally spaced blood velocities between $-2$ and $2$ m/s. The student removes three smooth temporal modes and uses the normalized complex outer product of the residual and its log energy. A hidden layer of 192 rectified units feeds a softmax. We minimize cross-entropy against the teacher probabilities on 32,768 simulated packets.
+\resultplot{0.98}{student.png}{\textbf{Matched and shifted spectra.} Each panel shows the packet at the median distance between teacher and student. Under Lorentzian tissue motion, both can concentrate far from the true velocity.}
+
+\begin{table}[H]\centering\small
+\caption{\textbf{Two paired tests of 1,024 packets each.} Width and RMSE are in m/s. Coverage refers to central 95\% intervals.}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Tissue spectrum & Method & Correct order & RMSE & Coverage & Width\\
+\midrule
+Gaussian & Teacher & 75.3\% & 0.480 & 97.5\% & 1.05\\
+Gaussian & Student & 67.5\% & 0.629 & 96.1\% & 1.43\\
+Lorentzian & Teacher & 25.1\% & 1.569 & 29.6\% & 0.54\\
+Lorentzian & Student & 25.3\% & 1.363 & 51.3\% & 1.42\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For Gaussian tissue, batched inference took 7.8 versus 113.2 $\mu$s per packet on one CPU thread, after precomputing the teacher bank. Training and data generation took 20.2 CPU seconds. The student was 14.5 times faster here but lost 7.8 percentage points of order accuracy. Its wider intervals explain why coverage alone is insufficient.
+
+\paragraph{Question for Maxence.}
+Could a cheap proposal select plausible orders and a second likelihood calculation correct their weights? Test the mass missed by shortlists first. Heavy tails require a richer tissue likelihood even if the student reproduces its teacher perfectly.
+\resources{Doppler-dealiasing}{amortized.py}{Training, inference and timing}

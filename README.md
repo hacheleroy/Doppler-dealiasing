@@ -57,6 +57,36 @@ With heavy spectral tails, a wider model reached 95.0% coverage while identifyin
 
 [19 additional settings, code and figures](robustness/) · [Five-page research note](docs/main.pdf) · [Original benchmark](results/metrics.csv)
 
+## Can a network predict all velocity probabilities at once?
+
+We trained a network on 32,768 simulated packets to mimic a Bayesian calculation across 201 velocities. On 1,024 fresh packets it was **14.5 times faster** in a CPU batch, but correct alias orders fell from **75.3% to 67.5%**. Both models often failed when tissue spectra had heavier tails than in training.
+
+![Teacher and student distributions for a median-error packet under matched and shifted spectra](results/amortized/student.png)
+
+<details>
+<summary>Model, tests and reproduction</summary>
+
+This separate grid uses 0.02 m/s spacing. The teacher marginalizes over 27 equally likely combinations of means (−8, 0, 8 mm/s), Gaussian widths (2, 4, 8 mm/s) and powers (20, 30, 40 dB). The student removes three smooth modes, then uses normalized complex outer products and log residual energy. A 192-unit ReLU layer and softmax learn the teacher distribution via cross-entropy. The shifted test uses a Lorentzian half-width of 0.3 mm/s. Panels show the median teacher–student total variation case in each batch.
+
+| Spectrum | Method | Velocity RMSE (m/s) | 95% coverage | Mean width (m/s) |
+|---|---|---:|---:|---:|
+| Gaussian | Teacher | 0.480 | 97.5% | 1.05 |
+| Gaussian | Student | 0.629 | 96.1% | 1.43 |
+| Lorentzian | Teacher | 1.569 | 29.6% | 0.54 |
+| Lorentzian | Student | 1.363 | 51.3% | 1.42 |
+
+Matched CPU times were 113.2 and 7.8 µs per packet (median of five warm batches, one thread, precomputed teacher bank). Offline simulation, teacher labels and training took 20.2 CPU seconds. Hardware and batch size affect the ratio.
+
+```bash
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_amortized
+python amortized.py
+```
+
+[Source](amortized.py) · [Metrics and loss](results/amortized/metrics.json) · [LaTeX section](docs/amortized.tex)
+</details>
+
 ## Try it yourself
 
 From the repository root, run the [two-velocity example](reference.py) with Python alone.
