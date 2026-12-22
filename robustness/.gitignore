@@ -1,0 +1,3 @@
+output/*.npz
+output/*.pdf
+__pycache__/

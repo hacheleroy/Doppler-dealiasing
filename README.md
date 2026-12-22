@@ -41,6 +41,22 @@ In a [separate simulation](docs/learn_motion.md), tissue velocity varies continu
 
 [Train and evaluate on CPU](docs/learn_motion.md#reproduce-on-cpu) · [Code](learn_motion.py) · [Results](results/learn_motion/metrics.json)
 
+## What if tissue moves at several speeds?
+
+The two experiments above each give tissue a single velocity per packet. Here several velocities contribute to the same packet. With a Gaussian spread of **4 mm/s** and tissue power 30 dB above blood, that assumption pushed estimated velocities towards zero. The table compares the same 2,048 new packets at alternating 4 and 4.5 kHz.
+
+| Tissue model | Velocity RMSE | Correct order | 95% coverage |
+|---|---:|---:|---:|
+| One moving component | 1.163 m/s | 16.9% | 1.9% |
+| Unknown spread, known power | 0.449 m/s | 74.8% | 94.9% |
+| Unknown spread and power | 0.450 m/s | 75.1% | 94.7% |
+
+![Tissue velocity spread affects velocity error, alias order and calibration](robustness/output/dispersion.png)
+
+With heavy spectral tails, a wider model reached 95.0% coverage while identifying only 23.5% of orders. Its intervals spanned 3.52 m/s on average over the 4 m/s search range. All tests use synthetic IQ.
+
+[19 additional settings, code and figures](robustness/) · [Five-page research note](docs/main.pdf) · [Original benchmark](results/metrics.csv)
+
 ## Try it yourself
 
 From the repository root, run the [two-velocity example](reference.py) with Python alone.

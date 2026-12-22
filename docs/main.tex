@@ -1,56 +1,75 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=21mm,top=18mm,bottom=18mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{graphicx,lmodern,amsmath,amsfonts,booktabs,xcolor}
-\definecolor{ink}{HTML}{152F46}
-\definecolor{accent}{HTML}{006F68}
-\definecolor{muted}{HTML}{486276}
-\usepackage[colorlinks=true,urlcolor=accent]{hyperref}
-\pagestyle{empty}
-\graphicspath{{./}{../results/}}
-\newcommand{\panel}[2]{\par\vspace{3pt}\noindent\includegraphics[width=\linewidth]{#1}\par
-{\small\color{muted}#2\par}}
-\newcommand{\sourceline}[2]{\sources{\href{https://github.com/hacheleroy/#1}{#1}\hfill #2 \hfill \thepage\ / 2}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlength{\emergencystretch}{1.5em}
-\newcommand{\headnote}[3]{%
-{\sffamily\small\bfseries\color{accent} ULTRASOUND INVERSE PROBLEMS\quad /\quad #1\hfill 22 DEC 2026}\par
-{\color{accent}\hrule height 1pt}\vspace{9pt}
-{\sffamily\fontsize{22}{25}\selectfont\bfseries #2\par}
-{\sffamily\color{muted} Henri Leroy \enspace / \enspace Maxence Noble\hfill #3\par}\vspace{5pt}}
-\newcommand{\block}[1]{\par\vspace{8pt}{\sffamily\large\bfseries\color{accent}#1\par}\nopagebreak}
-\newcommand{\sources}[1]{\par\vfill{\color{muted}\hrule}\vspace{4pt}{\sffamily\small #1\par}}
-\linespread{1.09}\begin{document}
-\color{ink}
-\headnote{02\enspace DOPPLER}{Dealiasing short Doppler packets}{Synthetic complex IQ}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{./}{../results/}{../robustness/output/}}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\newcommand{\resultplot}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption{#3}
+  \end{figure}}
+\newcommand{\resources}[3]{\par\vfill\noindent\small
+  \textit{Code and results.} \href{https://github.com/hacheleroy/#1}{\texttt{#1}}\quad
+  \href{https://github.com/hacheleroy/#1/blob/main/#2}{\underline{#3}}\par}
+\author{Henri Leroy \and Maxence Noble}
+\date{\small Research discussion \quad 22 December 2026}
+\begin{document}
+\title{\vspace{-1.3em}Resolving velocity ambiguity in Doppler ultrasound}
+\maketitle\vspace{-1em}
+\begin{abstract}
+\textit{Question.} Can a short sequence of ultrasound echoes distinguish blood velocities that give the same Doppler reading?
+\textit{Current result.} Alternating pulse intervals raised the fraction of correct velocity ranges from 15.8\% to 85.7\% in a single-pixel simulation. Ignoring tissue motion made the model overconfident.
+\textit{Robustness.} Modeling tissue velocity spread restored coverage in Gaussian simulations. Heavy spectral tails left most orders unresolved.
+\end{abstract}
 
-\textbf{The choice of pulse times determines which velocities can be distinguished.} With 16 pulses at 5 MHz, alternating 4 and 4.5 kHz recovered the correct alias order in 439 of 512 packets. Uniform 4 kHz recovered it in 81. Allowing tissue motion in the likelihood was essential for reliable uncertainty estimates.
+\section{Why pulse timing matters}
+At 4 kHz, blood velocities of $-0.216$ and $+0.400$ m/s along the beam produce the same phase change between echoes. This is aliasing. A second pulse interval can separate these velocities but may leave other ambiguities.
 
-\panel{doppler_benchmark.png}{\textbf{Figure 1.} Each row in A has its own vertical scale. The same underlying velocity and normalized random draws produce one or more narrow peaks, depending on timing. B and C summarize 512 simulated packets per setting. The red cross uses the 4/4.5 kHz data with an incorrect stationary-tissue assumption.}
+\resultplot{0.80}{doppler_benchmark.png}{\textbf{The same flow at three pulse schedules.} In A, the dashed line marks the true velocity of $+1.4$ m/s. Six equally high peaks become two and then one. Each row has its own vertical scale. B shows velocity error as we add pulses. C shows how often a 95\% interval covers the truth.}
 
-\block{Why a second frequency can still leave two peaks}
-At pulse repetition frequency $F$, the phase increment wraps modulo $2\pi$ and velocities separated by $cF/(2f_0)$ coincide. With $c=1540$ m/s and $f_0=5$ MHz, the period is 0.616 m/s at 4 kHz. A shift that preserves both phases repeats every 3.080 m/s for 4/5 kHz and 5.544 m/s for 4/4.5 kHz. Only the latter exceeds the full 4 m/s prior span. Thus $+1.400$ and $-1.680$ m/s remain indistinguishable at 4/5 kHz. Noise and decorrelation can still cause errors when no exact alias remains.
+At pulse rate $F$, velocities separated by $cF/(2f_0)$ give identical phases. With $c=1540$ m/s and carrier frequency $f_0=5$ MHz, the spacing is 0.616 m/s at 4 kHz. We group velocities into bins of this width, called \emph{alias orders}, and choose the bin with the highest total probability.
 
-\sourceline{Doppler-dealiasing}{Experiment and timing}
+Alternating 4 and 5 kHz still leaves a repeat every 3.080 m/s. Alternating 4 and 4.5 kHz moves the repeat to 5.544 m/s, beyond our full search range of $-2$ to $+2$ m/s. Noise can still cause errors, and changing the carrier to 8 MHz brings exact aliases back.
 \newpage
-\headnote{02\enspace DOPPLER}{How much does tissue motion matter?}{Model and controls}
 
-\block{Exact posterior on a finite grid}
-At times $t_i$, let $a_i(v)=\exp(4\pi\mathrm{i} f_0 v t_i/c)$ and $D_v=\mathrm{diag}(a(v))$. The unfiltered packet is the sum of independent circular complex Gaussian blood, tissue and noise terms. The model integrates out their amplitudes with covariance
-\[
- C_{vu}=D_v R D_v^* + P_t a(u)a(u)^* + P_e I,\qquad
- R_{ij}=\exp(-|t_i-t_j|/\tau).
-\]
-We average $\exp(-y^*C_{vu}^{-1}y)/\det C_{vu}$ over equally likely tissue speeds $u\in\{-8,0,8\}$ mm/s and normalize over 2,001 equally likely blood speeds from $-2$ to $2$ m/s. Default settings use $\tau=2$ ms, a 30 dB tissue-to-blood power ratio and 20 dB blood SNR. The reference alias order is $\lfloor v/0.616+1/2\rfloor$ at 4 kHz. The model selects the order with the highest summed probability.
+\section{What the simulations establish}
+We simulate 512 sets of 16 complex echoes (in-phase and quadrature, or IQ) at one pixel. Each combines blood, tissue and noise. Schedules share velocities and random draws but differ in duration. We assume known signal powers and a 2 ms blood correlation time. We compute the posterior on 2,001 blood velocities, averaging over tissue velocities of $-8$, 0 and $+8$ mm/s.
 
-\panel{doppler_controls.png}{\textbf{Figure 2.} Alternating 4/4.5 kHz, 16 pulses. Kasai uses only 4 kHz intervals. The lag fit combines all adjacent products. Centering removes the packet mean. The light bar uses the true tissue signal. Reliability groups contain 64 packets each, sorted by confidence.}
+\begin{table}[H]
+\centering\small
+\caption{\textbf{Paired simulations at 5 MHz.} Error is the root mean square error of the posterior mean in m/s. Coverage is the fraction of true velocities inside the central 95\% intervals. The last row changes only the inference model.}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+Pulse rates and tissue assumption & Correct order & Error & Coverage\\
+\midrule
+4 kHz & 15.8\% & 1.103 & 96.1\%\\
+4 and 5 kHz & 76.2\% & 1.017 & 96.3\%\\
+4 and 4.5 kHz & \textbf{85.7\%} & \textbf{0.288} & 95.9\%\\
+4 and 4.5 kHz, tissue assumed stationary & 39.1\% & 0.911 & 31.6\%\\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\block{Accuracy and calibration}
-The posterior mean achieved 0.288 m/s RMSE, versus 0.949 for the centered two-rate lag fit and 0.260 for the lag fit with perfect tissue removal. At 4/5 kHz, alias accuracy reached 76.2\%, yet the mean RMSE remained 1.017 m/s because some alternatives are far apart.
+\resultplot{0.91}{doppler_controls.png}{\textbf{What drives the improvement?} A compares estimates on the same packets. Kasai uses only 4 kHz intervals. The lag fit uses both intervals. The light bar assumes perfect removal of the simulated tissue. In B, points below the diagonal indicate overconfidence.}
 
-Fixing $u=0$ in inference on the same moving-tissue packets reduced nominal 95\% interval coverage from 95.9\% to 31.6\% as mean width shrank from 0.558 to 0.199 m/s. With continuously sampled velocities, the matched 4/4.5 kHz model covered 94.7\%. These are single-pixel simulations with known powers and coherence.
+On the same echoes, assuming stationary tissue narrowed the mean interval from 0.558 to 0.199 m/s. Yet coverage fell from 95.9\% to 31.6\%. The model became more confident precisely when it became less reliable.
 
-\textbf{Next experiment.} Vary the tissue spectrum and infer its width. Test a spatial flow profile before transfer to \href{https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/waterloo-carotid}{Waterloo carotid RF}, where reference flow fields are algorithmic estimates.
-\sourceline{Doppler-dealiasing}{30 settings \enspace / \enspace 512 packets per setting}
+\subsection*{Reference for the robustness study}
+We reproduced all 30 settings of the original benchmark. The first two figures and Table 1 use the original draws. The following sections use new packets and continuously sampled velocities. At zero tissue spread and 30 dB, the original moving-tissue model achieved 0.233 m/s RMSE on the new draws. Allowing unknown spread and power raised this to 0.250 m/s. Both models identified 84.3\% of orders correctly.
+
+\resources{Doppler-dealiasing}{results/metrics.csv}{Results for all 30 settings}
+\normalsize
+\input{robustness.tex}
 \end{document}
