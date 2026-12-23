@@ -87,6 +87,37 @@ python amortized.py
 [Source](amortized.py) · [Metrics and loss](results/amortized/metrics.json) · [LaTeX section](docs/amortized.tex)
 </details>
 
+## When should we reconsider the shortlist?
+
+A network selects alias orders covering 95% of its predicted probability. Bayesian rescoring of those orders works well for simulated Gaussian tissue. With Lorentzian tissue, the network discards the correct order in **50.7%** of packets. A residual energy check raises retention from **49.3% to 89.0%** by triggering a wider search.
+
+![Frequency of full Bayesian evaluation and Brier scores by tissue spectrum](results/selective/gates.png)
+
+<details>
+<summary>Three warning signals, cost and reproduction</summary>
+
+We compare entropy, Jensen–Shannon disagreement among three networks trained on different packets with the same initialization, and energy outside the five leading temporal modes of the 8 mm/s Gaussian tissue kernel. Each cutoff is the 95th percentile on 4,096 separate Gaussian validation packets. On a warning we evaluate every order with equal prior mass on the Gaussian and Lorentzian families. Otherwise we use the Gaussian model on the shortlist.
+
+| Decision rule | Gaussian fallback | Lorentzian fallback | Shift AUROC | Lorentzian Brier ↓ |
+|---|---:|---:|---:|---:|
+| Shortlist only | 0% | 0% | — | 1.376 |
+| Entropy | 5.7% | 0.6% | 0.461 | 1.376 |
+| Disagreement | 4.4% | 34.5% | 0.734 | 1.131 |
+| Residual | 4.3% | 63.3% | 0.869 | 0.890 |
+| Full mixture | 100% | 100% | — | 0.774 |
+
+Each test uses 4,096 fresh 16-sample packets with paired seeds across spectra. The full mixture includes the stress case's Lorentzian half-width of 0.3 mm/s. Its performance on unseen spectra remains open. Under this shift the residual rule improves probability estimates but identifies the correct order only 26.3% of the time. Median wall time per packet in warmed 512-packet batches was 163 µs versus 298 µs for the full mixture on Gaussian data and 608 versus 566 µs under shift. Timings are machine dependent. The JSON includes paired packet bootstrap intervals for Brier differences from the shortlist.
+
+```bash
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_selective
+python selective.py
+```
+
+[Source](selective.py) · [Metrics and intervals](results/selective/metrics.json) · [LaTeX section](docs/selective.tex)
+</details>
+
 ## Try it yourself
 
 From the repository root, run the [two-velocity example](reference.py) with Python alone.
