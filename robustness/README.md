@@ -15,7 +15,7 @@ python -m pip install -r robustness/requirements.txt
 JOBS=5 sh robustness/run.sh
 ```
 
-The runner defaults to two processes. It writes only to `robustness/output/`. It generates the packet arrays locally, runs five tests, computes paired intervals and rebuilds the three figures in PNG and PDF. Allow about two minutes on the five-worker test machine. To run the tests alone, use `cd robustness && python -m unittest -v`. To run only one setting, use `python robustness/spectra.py w4`. The complete analysis requires all settings. To rebuild the [article](../docs/main.pdf), run `cd docs && pdflatex main.tex && pdflatex main.tex`.
+The runner defaults to two processes. It writes only to `robustness/output/`. It generates the packet arrays locally, runs five tests, computes paired intervals and rebuilds the three figures in PNG. Allow about two minutes on the five-worker test machine. To run the tests alone, use `cd robustness && python -m unittest -v`. To run only one setting, use `python robustness/spectra.py w4`. The complete analysis requires all settings.
 
 ## Design
 

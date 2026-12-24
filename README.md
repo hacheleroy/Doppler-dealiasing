@@ -6,6 +6,8 @@ Can we tell the velocities apart by changing the time between pulses? This proje
 
 [New PyTorch benchmark](#can-a-classifier-predict-its-own-errors) · [Run the short demo](demo.ipynb)
 
+Alternating pulse intervals for ultrafast color Doppler follow [Posada et al. (2016)](https://doi.org/10.1109/TMI.2016.2518638). Here we study how reliably we can infer the alias order when the signal model changes.
+
 ## Does staggered timing work on measured signals?
 
 **It helps on the rotating disk and fails on the flow phantom.** We retrospectively select 16 samples over the same time span. Uniform timing uses a lag-one estimate. Staggered timing uses the most probable single frequency. Both the estimator and the clock change. Errors measure agreement with native-rate estimates from the same recording.
@@ -22,7 +24,7 @@ Can we tell the velocities apart by changing the time between pulses? This proje
 
 The neural classifier trained on matched synthetic tones reached 94.8% at fourfold decimation. In the 2 mm tube its nominal 90% sets covered **32.2%** of native orders. At twofold decimation only six selected voxels in that tube fold. The native clip can itself alias, and the device map uses the full bolus. Neither gives independent absolute velocity.
 
-[Disk results](results/experimental/disk.json) · [Flow results at factors 2, 4 and 8](results/experimental/resolve.json) · [Research note](docs/experimental.tex)
+[Disk results](results/experimental/disk.json) · [Flow results at factors 2, 4 and 8](results/experimental/resolve.json)
 
 <details>
 <summary>Data, calibration and reproduction</summary>
@@ -95,7 +97,7 @@ The two experiments above each give tissue a single velocity per packet. Here se
 
 With heavy spectral tails, a wider model reached 95.0% coverage while identifying only 23.5% of orders. Its intervals spanned 3.52 m/s on average over the 4 m/s search range. All tests use synthetic IQ.
 
-[19 additional settings, code and figures](robustness/) · [Five-page research note](docs/main.pdf) · [Original benchmark](results/metrics.csv)
+[19 additional settings, code and figures](robustness/) · [Original benchmark](results/metrics.csv)
 
 ## Can a network predict all velocity probabilities at once?
 
@@ -124,7 +126,7 @@ python -m unittest test_amortized
 python amortized.py
 ```
 
-[Source](amortized.py) · [Metrics and loss](results/amortized/metrics.json) · [LaTeX section](docs/amortized.tex)
+[Source](amortized.py) · [Metrics and loss](results/amortized/metrics.json)
 </details>
 
 ## When should we reconsider the shortlist?
@@ -155,7 +157,7 @@ python -m unittest test_selective
 python selective.py
 ```
 
-[Source](selective.py) · [Metrics and intervals](results/selective/metrics.json) · [LaTeX section](docs/selective.tex)
+[Source](selective.py) · [Metrics and intervals](results/selective/metrics.json)
 </details>
 
 ## Can a classifier predict its own errors?
@@ -202,7 +204,7 @@ python -m unittest test_confidence
 python confidence.py
 ```
 
-[CPU demo](demo.ipynb) · [Source](confidence.py) · [All metrics](results/confidence/metrics.json) · [Research note](docs/confidence.tex)
+[CPU demo](demo.ipynb) · [Source](confidence.py) · [All metrics](results/confidence/metrics.json)
 </details>
 
 ## Try it yourself
@@ -231,4 +233,4 @@ python figures.py
 
 </details>
 
-[All 30 test settings and results](results/metrics.csv) · [Simulation code](benchmark.py) · [Research note (LaTeX)](docs/main.tex)
+[All 30 test settings and results](results/metrics.csv) · [Simulation code](benchmark.py)

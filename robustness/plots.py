@@ -23,8 +23,7 @@ def style(ax):
 def finish(fig,filename):
     handles,labels=fig.axes[0].get_legend_handles_labels()
     fig.legend(handles,labels,ncol=len(labels),loc='upper center',bbox_to_anchor=(.5,1.005))
-    for ext in ['png','pdf']:
-        fig.savefig(OUT/(filename+'.'+ext),dpi=210,facecolor='white')
+    fig.savefig(OUT/(filename+'.png'),dpi=210,facecolor='white')
     plt.close(fig)
 def main():
     df=pd.read_csv(OUT/'metrics.csv').set_index(['case','model'])

@@ -11,3 +11,7 @@ outputs/
 *.npy
 *.npz
 *.arrow
+
+# Keep manuscripts and compiled documents out of the public tree.
+*.pdf
+*.tex
