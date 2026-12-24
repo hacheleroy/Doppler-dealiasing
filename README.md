@@ -8,6 +8,36 @@ Can we tell the velocities apart by changing the time between pulses? This proje
 
 Alternating pulse intervals for ultrafast color Doppler follow [Posada et al. (2016)](https://doi.org/10.1109/TMI.2016.2518638). Here we study how reliably we can infer the alias order when the signal model changes.
 
+## Which estimator works better on the same staggered echoes?
+
+**The dual-PRF lookup wins on the rotating disk.** Among 2,917 selected pixels it differs from the native-rate velocity by 0.0029 m/s on average, compared with 0.0134 m/s for a single-tone maximum a posteriori (MAP) estimate. The two estimates agree with the native alias order in 99.59% and 97.87% of cases. The native estimate uses the same recording and can itself alias.
+
+![Synthetic order accuracy and native-rate errors using identical samples](results/matched/paired.png)
+
+Both methods use the first 15 pulses of the historical staggered sequence. Its final interval has a third duration, so dropping it gives exactly seven pairs of each lag. This comparison isolates estimation on a fixed clock. The previous 16-pulse benchmark and flow phantom results remain below.
+
+<details>
+<summary>Dual-PRF rule, simulation controls and reproduction</summary>
+
+For decimation k, the two lags a = k − 1 and b = k + 1 are coprime for the tested even k. For each lag we average complex lag products and express their phase in units of π. The two unfolded velocities in native Nyquist units are (pₐ + 2i)/a and (pᵦ + 2j)/b. We solve b i − a j = round((a pᵦ − b pₐ)/2) by modular lookup and combine the estimates with weights proportional to lag. The result wraps into the native interval. This adapts the principle in [Posada et al.](https://doi.org/10.1109/TMI.2016.2518638) and the [weighted multi-PRF equations](https://doi.org/10.1109/OJUFFC.2026.3664322) to one-dimensional slow-time data. It does not reproduce the original imaging pipeline.
+
+The competing estimator searches the same native range over 128k frequency bins with a uniform prior and the original tone likelihood. Both order scores use the order of the point estimate. The JSON separately reports the most probable order after summing posterior mass, and its multiclass Brier score.
+
+For 4,096 noisy tones per factor at 5–30 dB SNR, correct order at factor 8 reached 94.75% for lookup and 94.95% for MAP. Synthetic velocity errors are in native Nyquist units. Disk errors use m/s. The disk mask and preprocessing are identical to the earlier experiment.
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-experimental.txt
+python matched.py ../matched-cache
+python -m unittest test_matched
+```
+
+The optional `--flow` flag runs the same comparison on the Resolve Stroke phantom using the historical extraction code. Only the disk and simulated tones are included in the matched results here.
+
+[Code](matched.py) · [Metrics](results/matched/metrics.json) · [Original PyMUST disk data](https://github.com/creatis-ULTIM/PyMUST/blob/fe73cc3911a51b48b36095c2e0ad29c266532447/examples/data/PWI_disk.mat)
+
+</details>
+
 ## Does staggered timing work on measured signals?
 
 **It helps on the rotating disk and fails on the flow phantom.** We retrospectively select 16 samples over the same time span. Uniform timing uses a lag-one estimate. Staggered timing uses the most probable single frequency. Both the estimator and the clock change. Errors measure agreement with native-rate estimates from the same recording.

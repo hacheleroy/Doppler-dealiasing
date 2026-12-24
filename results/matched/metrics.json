@@ -1,0 +1,74 @@
+{
+  "synthetic": {
+    "2": {
+      "count": 4096,
+      "folded": 2048,
+      "native_nyquist": 1.0,
+      "lookup": {
+        "mae": 0.003669151265189404,
+        "order_accuracy": 0.99755859375,
+        "folded_accuracy": 0.99755859375
+      },
+      "map": {
+        "mae": 0.003708317419921037,
+        "order_accuracy": 0.998291015625,
+        "folded_accuracy": 0.998046875
+      },
+      "posterior_order_accuracy": 0.998291015625,
+      "posterior_brier": 0.003103932130780437
+    },
+    "4": {
+      "count": 4096,
+      "folded": 3070,
+      "native_nyquist": 1.0,
+      "lookup": {
+        "mae": 0.005098736354324284,
+        "order_accuracy": 0.99462890625,
+        "folded_accuracy": 0.995114006514658
+      },
+      "map": {
+        "mae": 0.003764277803274437,
+        "order_accuracy": 0.996337890625,
+        "folded_accuracy": 0.996742671009772
+      },
+      "posterior_order_accuracy": 0.99609375,
+      "posterior_brier": 0.006575391421392046
+    },
+    "8": {
+      "count": 4096,
+      "folded": 3595,
+      "native_nyquist": 1.0,
+      "lookup": {
+        "mae": 0.05116357749548979,
+        "order_accuracy": 0.947509765625,
+        "folded_accuracy": 0.9485396383866481
+      },
+      "map": {
+        "mae": 0.049559882234905296,
+        "order_accuracy": 0.949462890625,
+        "folded_accuracy": 0.9499304589707928
+      },
+      "posterior_order_accuracy": 0.948974609375,
+      "posterior_brier": 0.12944888073409933
+    }
+  },
+  "measured": {
+    "Disk / 2": {
+      "count": 2917,
+      "folded": 888,
+      "native_nyquist": 0.74,
+      "lookup": {
+        "mae": 0.0028752481619208187,
+        "order_accuracy": 0.9958861844360645,
+        "folded_accuracy": 0.9966216216216216
+      },
+      "map": {
+        "mae": 0.013420104744385873,
+        "order_accuracy": 0.9787452862529996,
+        "folded_accuracy": 0.963963963963964
+      },
+      "posterior_order_accuracy": 0.9784024682893384,
+      "posterior_brier": 0.039064202667329906
+    }
+  }
+}
