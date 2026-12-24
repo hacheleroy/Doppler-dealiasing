@@ -1,0 +1,249 @@
+{
+  "source": "https://huggingface.co/datasets/nvidia/Open-H-RF/resolve/main/resolvestroke/phantom_flow/phantom_flow.hdf5",
+  "starts": [
+    0,
+    16000
+  ],
+  "frames": 144,
+  "native_nyquist": 0.7581538461538462,
+  "tubes": {
+    "4 mm": {
+      "total": 800,
+      "selected": 720,
+      "gain_db": 16.18430608418947,
+      "background_gain_db": 4.05450342308851,
+      "vendor_count": 672,
+      "vendor_correlation": 0.9358256162781896,
+      "vendor_median_absolute_difference": 0.08002868476103739,
+      "vendor_beyond_nyquist": 0,
+      "2": {
+        "count": 720,
+        "folded": 0,
+        "nyquist": 0.3790769230769231,
+        "uniform_mae": 0.019316620789169993,
+        "staggered_mae": 0.02964584992263993,
+        "uniform_sign_flips": 0,
+        "Neural": {
+          "accuracy": 0.9930555555555556,
+          "folded_accuracy": null,
+          "coverage": 0.9486111111111111,
+          "size": 0.95,
+          "brier": 0.010136259888685386
+        },
+        "Bayes": {
+          "accuracy": 1.0,
+          "folded_accuracy": null,
+          "coverage": 0.4583333333333333,
+          "size": 0.4583333333333333,
+          "brier": 0.0007531937755443061
+        },
+        "Hybrid": {
+          "accuracy": 0.9972222222222222,
+          "folded_accuracy": null,
+          "coverage": 0.9875,
+          "size": 0.9902777777777778,
+          "brier": 0.006280410870623415
+        }
+      },
+      "4": {
+        "count": 720,
+        "folded": 2,
+        "nyquist": 0.18953846153846154,
+        "uniform_mae": 0.014815408280970284,
+        "staggered_mae": 0.11555813353242951,
+        "uniform_sign_flips": 0,
+        "Neural": {
+          "accuracy": 0.9430555555555555,
+          "folded_accuracy": 0.0,
+          "coverage": 0.8,
+          "size": 0.8097222222222222,
+          "brier": 0.08950427961945562
+        },
+        "Bayes": {
+          "accuracy": 0.8208333333333333,
+          "folded_accuracy": 0.0,
+          "coverage": 0.3055555555555556,
+          "size": 0.3055555555555556,
+          "brier": 0.2625470603530004
+        },
+        "Hybrid": {
+          "accuracy": 0.9277777777777778,
+          "folded_accuracy": 0.0,
+          "coverage": 0.8361111111111111,
+          "size": 0.8513888888888889,
+          "brier": 0.11939532998866657
+        }
+      },
+      "8": {
+        "count": 720,
+        "folded": 287,
+        "nyquist": 0.09476923076923077,
+        "uniform_mae": 0.06772288149268793,
+        "staggered_mae": 0.27206568080307,
+        "uniform_sign_flips": 197,
+        "Neural": {
+          "accuracy": 0.5180555555555556,
+          "folded_accuracy": 0.27177700348432055,
+          "coverage": 0.48194444444444445,
+          "size": 0.8194444444444444,
+          "brier": 0.7154458922598602
+        },
+        "Bayes": {
+          "accuracy": 0.4111111111111111,
+          "folded_accuracy": 0.21254355400696864,
+          "coverage": 0.325,
+          "size": 0.6069444444444444,
+          "brier": 0.813740862388945
+        },
+        "Hybrid": {
+          "accuracy": 0.4777777777777778,
+          "folded_accuracy": 0.2229965156794425,
+          "coverage": 0.42083333333333334,
+          "size": 0.7666666666666667,
+          "brier": 0.8338265624503347
+        }
+      }
+    },
+    "2 mm": {
+      "total": 800,
+      "selected": 354,
+      "gain_db": 17.009644944497936,
+      "background_gain_db": 3.7581254778738753,
+      "vendor_count": 354,
+      "vendor_correlation": 0.9305389734433142,
+      "vendor_median_absolute_difference": 0.16491734688239496,
+      "vendor_beyond_nyquist": 290,
+      "2": {
+        "count": 354,
+        "folded": 6,
+        "nyquist": 0.3790769230769231,
+        "uniform_mae": 0.043833170303526375,
+        "staggered_mae": 0.06214175045974156,
+        "uniform_sign_flips": 5,
+        "Neural": {
+          "accuracy": 0.963276836158192,
+          "folded_accuracy": 1.0,
+          "coverage": 0.7937853107344632,
+          "size": 0.7937853107344632,
+          "brier": 0.05628679248170323
+        },
+        "Bayes": {
+          "accuracy": 0.963276836158192,
+          "folded_accuracy": 0.6666666666666666,
+          "coverage": 0.22033898305084745,
+          "size": 0.22033898305084745,
+          "brier": 0.06051612422493458
+        },
+        "Hybrid": {
+          "accuracy": 0.9661016949152542,
+          "folded_accuracy": 1.0,
+          "coverage": 0.9293785310734464,
+          "size": 0.943502824858757,
+          "brier": 0.05692077057360336
+        }
+      },
+      "4": {
+        "count": 354,
+        "folded": 129,
+        "nyquist": 0.18953846153846154,
+        "uniform_mae": 0.11958512012126468,
+        "staggered_mae": 0.25035701127015364,
+        "uniform_sign_flips": 39,
+        "Neural": {
+          "accuracy": 0.5706214689265536,
+          "folded_accuracy": 0.20930232558139536,
+          "coverage": 0.3220338983050847,
+          "size": 0.3531073446327684,
+          "brier": 0.676582918216378
+        },
+        "Bayes": {
+          "accuracy": 0.5169491525423728,
+          "folded_accuracy": 0.2713178294573643,
+          "coverage": 0.0847457627118644,
+          "size": 0.09322033898305085,
+          "brier": 0.7493889127968263
+        },
+        "Hybrid": {
+          "accuracy": 0.556497175141243,
+          "folded_accuracy": 0.23255813953488372,
+          "coverage": 0.3587570621468927,
+          "size": 0.4180790960451977,
+          "brier": 0.7784122966160271
+        }
+      },
+      "8": {
+        "count": 354,
+        "folded": 234,
+        "nyquist": 0.09476923076923077,
+        "uniform_mae": 0.1416717896093948,
+        "staggered_mae": 0.33246838157704206,
+        "uniform_sign_flips": 98,
+        "Neural": {
+          "accuracy": 0.3107344632768362,
+          "folded_accuracy": 0.1623931623931624,
+          "coverage": 0.2514124293785311,
+          "size": 0.6497175141242938,
+          "brier": 0.9479765038124199
+        },
+        "Bayes": {
+          "accuracy": 0.22033898305084745,
+          "folded_accuracy": 0.10683760683760683,
+          "coverage": 0.1271186440677966,
+          "size": 0.4887005649717514,
+          "brier": 1.073231275513302
+        },
+        "Hybrid": {
+          "accuracy": 0.2598870056497175,
+          "folded_accuracy": 0.11538461538461539,
+          "coverage": 0.1977401129943503,
+          "size": 0.5790960451977402,
+          "brier": 1.1385741106990188
+        }
+      }
+    }
+  },
+  "synthetic": {
+    "2": {
+      "Neural": {
+        "accuracy": 0.969482421875,
+        "coverage": 0.88916015625
+      },
+      "Bayes": {
+        "accuracy": 0.97900390625,
+        "coverage": 0.887451171875
+      },
+      "Hybrid": {
+        "accuracy": 0.978759765625,
+        "coverage": 0.936767578125
+      }
+    },
+    "4": {
+      "Neural": {
+        "accuracy": 0.9482421875,
+        "coverage": 0.89501953125
+      },
+      "Bayes": {
+        "accuracy": 0.951416015625,
+        "coverage": 0.893310546875
+      },
+      "Hybrid": {
+        "accuracy": 0.94921875,
+        "coverage": 0.9052734375
+      }
+    },
+    "8": {
+      "Neural": {
+        "accuracy": 0.9072265625,
+        "coverage": 0.900634765625
+      },
+      "Bayes": {
+        "accuracy": 0.906005859375,
+        "coverage": 0.900634765625
+      },
+      "Hybrid": {
+        "accuracy": 0.907958984375,
+        "coverage": 0.901123046875
+      }
+    }
+  }
+}

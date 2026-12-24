@@ -6,6 +6,44 @@ Can we tell the velocities apart by changing the time between pulses? This proje
 
 [New PyTorch benchmark](#can-a-classifier-predict-its-own-errors) · [Run the short demo](demo.ipynb)
 
+## Does staggered timing work on measured signals?
+
+**It helps on the rotating disk and fails on the flow phantom.** We retrospectively select 16 samples over the same time span. Uniform timing uses a lag-one estimate. Staggered timing uses the most probable single frequency. Both the estimator and the clock change. Errors measure agreement with native-rate estimates from the same recording.
+
+![Native, uniform and staggered estimates of axial velocity on the rotating disk](results/experimental/disk.png)
+
+| Recording | Decimation | Folded / selected | Uniform MAE (m/s) | Staggered MAE (m/s) | Neural order accuracy |
+|---|---:|---:|---:|---:|---:|
+| Disk | 2 | 888 / 2,917 | 0.228 | 0.013 | 99.4% |
+| 4 mm tube | 4 | 2 / 720 | 0.015 | 0.116 | 94.3% |
+| 2 mm tube | 4 | 129 / 354 | 0.120 | 0.250 | 57.1% |
+
+![Device estimates, native clip and fourfold decimation with uniform and staggered timing](results/experimental/resolve.png)
+
+The neural classifier trained on matched synthetic tones reached 94.8% at fourfold decimation. In the 2 mm tube its nominal 90% sets covered **32.2%** of native orders. At twofold decimation only six selected voxels in that tube fold. The native clip can itself alias, and the device map uses the full bolus. Neither gives independent absolute velocity.
+
+[Disk results](results/experimental/disk.json) · [Flow results at factors 2, 4 and 8](results/experimental/resolve.json) · [Research note](docs/experimental.tex)
+
+<details>
+<summary>Data, calibration and reproduction</summary>
+
+After installing the CPU environment below, run from the project root. [Disk code](experimental.py) and [flow code](resolve.py) write only derived results to the project. The flow reader uses HTTP ranges from a 5.25 GB HDF5 file. Keep caches outside the repository and start afresh if the source changes.
+
+~~~bash
+python -m pip install -r requirements-experimental.txt
+python -c "from experimental import DISK_URL; from urllib.request import urlretrieve; urlretrieve(DISK_URL, '../disk.mat')"
+python experimental.py ../disk.mat
+python resolve.py ../resolve-cache
+~~~
+
+**Disk.** [PyMUST, CREATIS-ULTIM](https://github.com/creatis-ULTIM/PyMUST/blob/fe73cc3911a51b48b36095c2e0ad29c266532447/examples/data/PWI_disk.mat). We beamform 32 frames at 10 kHz and select coherence above 0.95 and power above the median. On 845 lower-band pixels the Bayesian order sets cover 38.5% using simulated calibration, rising to 92.2% after calibration on 1,047 upper-band pixels with a 20-row gap. These are correlated pixels from one recording.
+
+**Flow.** [Resolve Stroke Open-H-RF flow phantom](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/resolvestroke/phantom_flow), Aitana Waelbroeck, Carl Ferlay, Arthur Chavignon, Maxence Reberol and Vincent Hingot, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We reverse time gain and reconstruct 144 frames at 4 kHz from both baseline and +20 s by sparse 3D delay-and-sum. Of 800 voxels per tube we select native coherence above 0.8 and power gain over baseline above 6 dB. Median gains in the tubes were 16.2 and 17.0 dB, versus 4.1 and 3.8 dB at a 6 mm offset. We subtract each packet's own mean. The full-bolus device map differs in scale from the native estimate and exceeds native Nyquist at 290 of the 800 sampled 2 mm locations.
+
+**Controls.** For factor k we alternate gaps k−1 and k+1 seven times then use one final gap k. We train a new classifier for each clock using 32,768 noisy tones. Calibration and testing each use 4,096 fresh tones. The hybrid restricts Bayesian inference to a neural shortlist. Its many single-order predictions create ties at zero competing mass. Sets can be empty. The original 4 and 4.5 kHz synthetic benchmark below remains a separate reference.
+
+</details>
+
 ## What changes when we alternate pulse rates?
 
 With 16 pulses per case, the model picked the correct velocity range **15.8%** of the time at a fixed 4 kHz and **85.7%** of the time when alternating 4 and 4.5 kHz.

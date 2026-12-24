@@ -1,0 +1,29 @@
+\clearpage\normalsize
+\section{Retrospective aliasing on a rotating disk}
+We beamformed the 32 plane-wave frames in the \href{https://github.com/creatis-ULTIM/PyMUST}{PyMUST} rotating-disk example at 10 kHz. A full-rate lag-one estimate supplies the reference. We kept 2,917 pixels with coherence above 0.95 and power above the image median. Selection and reference use the same recording as the test packets.
+
+\paragraph{Equal sampling budgets.}
+We take 16 samples over 3 ms, either every two ticks or at alternating gaps of one and three ticks followed by a final two-tick gap. We compare uniform lag-one estimation with the most probable single frequency under the staggered model. The network predicts the alias order from adjacent complex products. We trained it on simulated tones for this clock because the original 4 and 4.5 kHz benchmark uses different timings.
+
+\resultplot{0.96}{disk.png}{\textbf{Axial velocity on the same pixels.} At 5 kHz, 888 reference velocities exceed the 0.37 m/s Nyquist limit. Uniform sampling reverses the sign at 886 of these pixels. The two right panels change both the clock and the estimator.}
+
+Mean absolute disagreement fell from 0.228 to 0.013 m/s. Neural order accuracy was 99.5\% on simulated tones and 99.4\% on the disk. The Bayesian and hybrid classifiers reached 98.0\% and 99.1\% on the disk.
+
+\paragraph{Can local calibration help?}
+With synthetic thresholds the nominal 90\% Bayesian order sets covered only 38.5\% of 845 lower-band references. Recalibration on 1,047 upper-band pixels raised coverage to 92.2\%. The two bands are separated by 20 rows but belong to one acquisition. Sets can be empty, and coverage across acquisitions remains unknown.
+\resources{Doppler-dealiasing}{experimental.py}{Disk reconstruction and calibration}
+
+\clearpage\normalsize
+\section{Does the disk result transfer to contrast flow?}
+We reconstructed two 144-frame clips from the \href{https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/resolvestroke/phantom_flow}{Resolve Stroke Open-H-RF phantom} (Waelbroeck, Ferlay, Chavignon, Reberol and Hingot, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}). We reversed time gain, applied 3D delay-and-sum beamforming and compared the pre-arrival clip with the clip at $+20$ s. Each 16-sample packet has its own mean removed.
+
+\paragraph{Two imperfect references.}
+At 4 kHz we retained 720 of 800 voxels in the 4 mm tube and 354 of 800 in the 2 mm tube, requiring coherence above 0.8 and power gain above 6 dB. The native velocities correlate with the full-bolus device maps ($r=0.94$ and $0.93$) but differ in scale. In the smaller tube 290 of the original 800 device values exceed the native Nyquist limit.
+
+\resultplot{1.0}{resolve.png}{\textbf{Same-clip comparison at fourfold decimation.} The dashed line marks agreement. The device map uses the entire bolus. Neither reference provides independently measured absolute velocity.}
+
+In the smaller tube, 129 selected voxels fold at 1 kHz. Mean absolute disagreement with the native clip was 0.120 m/s for uniform sampling and 0.250 m/s for staggered single-tone inference. Neural order accuracy fell from 94.8\% on matched simulated tones to 57.1\% here. Nominal 90\% sets covered 32.2\%. At twofold decimation only six references fold.
+
+\paragraph{Question for Maxence.}
+Can a model with a distribution of velocities and temporal decorrelation detect when to abstain, before assigning a single order?
+\resources{Doppler-dealiasing}{resolve.py}{Flow phantom reconstruction}

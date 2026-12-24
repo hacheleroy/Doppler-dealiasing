@@ -1,0 +1,92 @@
+{
+  "source": "https://raw.githubusercontent.com/creatis-ULTIM/PyMUST/fe73cc3911a51b48b36095c2e0ad29c266532447/examples/data/PWI_disk.mat",
+  "synthetic": {
+    "Neural": {
+      "accuracy": 0.9951171875,
+      "coverage": 0.893798828125
+    },
+    "Bayes": {
+      "accuracy": 0.998046875,
+      "coverage": 0.8896484375
+    },
+    "Hybrid": {
+      "accuracy": 0.998291015625,
+      "coverage": 0.9755859375
+    }
+  },
+  "disk": {
+    "count": 2917,
+    "folded": 888,
+    "nyquist": 0.37,
+    "uniform_mae": 0.22808298838244848,
+    "staggered_mae": 0.012938210274104894,
+    "uniform_sign_flips": 886,
+    "Neural": {
+      "accuracy": 0.994172094617758,
+      "folded_accuracy": 0.9966216216216216,
+      "coverage": 0.917723688721289,
+      "size": 0.917723688721289,
+      "brier": 0.006859330160345232
+    },
+    "Bayes": {
+      "accuracy": 0.9804593760713062,
+      "folded_accuracy": 0.9650900900900901,
+      "coverage": 0.3606444977716832,
+      "size": 0.3606444977716832,
+      "brier": 0.0350618607593604
+    },
+    "Hybrid": {
+      "accuracy": 0.9910867329448063,
+      "folded_accuracy": 0.990990990990991,
+      "coverage": 0.9794309221803222,
+      "size": 0.9794309221803222,
+      "brier": 0.016158583301838326
+    }
+  },
+  "calibration_count": 1047,
+  "lower_band": {
+    "count": 845,
+    "folded": 147,
+    "nyquist": 0.37,
+    "uniform_mae": 0.13288045097180862,
+    "staggered_mae": 0.012359283402396897,
+    "uniform_sign_flips": 146,
+    "Neural": {
+      "accuracy": 0.9964497041420118,
+      "folded_accuracy": 0.9931972789115646,
+      "coverage": 0.9325443786982248,
+      "size": 0.9325443786982248,
+      "brier": 0.003369483206937175,
+      "recal_coverage": 0.9136094674556213,
+      "recal_size": 0.9136094674556213
+    },
+    "Bayes": {
+      "accuracy": 0.9881656804733728,
+      "folded_accuracy": 0.9931972789115646,
+      "coverage": 0.38461538461538464,
+      "size": 0.38461538461538464,
+      "brier": 0.021323532199370786,
+      "recal_coverage": 0.9218934911242603,
+      "recal_size": 0.9242603550295858
+    },
+    "Hybrid": {
+      "accuracy": 0.9940828402366864,
+      "folded_accuracy": 1.0,
+      "coverage": 0.9834319526627219,
+      "size": 0.9834319526627219,
+      "brier": 0.009989432880756073,
+      "recal_coverage": 0.9834319526627219,
+      "recal_size": 0.9834319526627219
+    }
+  },
+  "thresholds": {
+    "Neural": 6.770174923076411e-05,
+    "Bayes": 6.784463560964323e-13,
+    "Hybrid": 0.0
+  },
+  "target_thresholds": {
+    "Neural": 2.3325844722421607e-05,
+    "Bayes": 2.228975022713505e-06,
+    "Hybrid": 0.0
+  }
+}
