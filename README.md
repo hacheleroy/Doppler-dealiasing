@@ -4,6 +4,8 @@ Blood flowing in opposite directions can produce the same Doppler reading. In th
 
 Can we tell the velocities apart by changing the time between pulses? This project tests that idea at a single simulated image pixel, where echoes from blood mix with tissue motion and noise.
 
+[New PyTorch benchmark](#can-a-classifier-predict-its-own-errors) · [Run the short demo](demo.ipynb)
+
 ## What changes when we alternate pulse rates?
 
 With 16 pulses per case, the model picked the correct velocity range **15.8%** of the time at a fixed 4 kHz and **85.7%** of the time when alternating 4 and 4.5 kHz.
@@ -116,6 +118,53 @@ python selective.py
 ```
 
 [Source](selective.py) · [Metrics and intervals](results/selective/metrics.json) · [LaTeX section](docs/selective.tex)
+</details>
+
+## Can a classifier predict its own errors?
+
+Split conformal sets calibrated for **90% coverage** contained the true alias order on 89.9% of held-out Gaussian packets. Coverage fell to **44.1%** on a new Gaussian–Lorentzian mixture. A network trained to predict mistakes also lost most of its discrimination on that mixture.
+
+![Error detection AUROC and split conformal coverage under three changes of tissue spectrum](results/confidence/risk.png)
+
+<details>
+<summary>What changes across the four tests and how to reproduce them</summary>
+
+This classifier learns alias orders directly from 16 complex IQ samples using the earlier phase-invariant features. The previous network learned velocity distributions from a Bayesian teacher. Their accuracies answer different questions. Here every detector ranks the same classification errors within a seed. Detecting a distribution shift can be easier than knowing which individual predictions are wrong.
+
+```mermaid
+flowchart LR
+  A[IQ features] --> B[128 hidden units]
+  B --> C[Order probabilities]
+  C --> D[Conformal set]
+  C --> E[32 hidden units]
+  F[Optional residual energy] --> E
+  E --> G[Error probability]
+```
+
+All models train on Gaussian tissue only. Separate splits contain 32,768 packets for classification, 8,192 for supervised error prediction and 4,096 for calibration. Five initializations (103–107) share the same data. The ensemble diagnostic is Jensen–Shannon disagreement among those five classifiers. The residual is energy outside five leading smooth temporal modes. The risk network uses sorted probabilities and entropy. The combined version adds log residual energy.
+
+| 4,096 new packets per test | Entropy AUROC | Ensemble | Residual | Risk net | Risk + physics | Coverage | Mean set size |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Gaussian | 0.808 | 0.760 | 0.357 | 0.808 | 0.819 | 89.9% | 2.37 |
+| Mixture | 0.614 | 0.623 | 0.625 | 0.608 | 0.512 | 44.1% | 2.27 |
+| Skewed | 0.795 | 0.627 | 0.430 | 0.795 | 0.798 | 86.5% | 3.29 |
+| Drift | 0.675 | 0.638 | 0.585 | 0.672 | 0.649 | 69.0% | 3.53 |
+
+Higher AUROC means better detection of wrong orders. The mixture combines 70% Gaussian (SD 3 mm/s) with 30% Lorentzian (half-width 1.2 mm/s). The skewed spectrum has two Gaussian components at offsets −5 and +20 mm/s with weights 0.8 and 0.2. Drift adds a linear ramp from −35 to +35 mm/s during the packet.
+
+Conformal scores are one minus predicted order probability. We use the finite-sample corrected 90% calibration quantile for each model, allowing empty sets. Coverage relies on exchangeability and need not transfer to unseen spectra. The JSON includes packet bootstrap intervals conditional on the fitted models, area under the risk–coverage curve and error at 80% retention. Feature extraction and five classifiers with their combined risk heads took a median 38.1 µs per packet in batches of 4,096. Process peak memory for the full run was 581 MiB on Linux.
+
+Use Python 3.12 on Linux. From the repository root, run
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-cpu.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m unittest test_confidence
+python confidence.py
+```
+
+[CPU demo](demo.ipynb) · [Source](confidence.py) · [All metrics](results/confidence/metrics.json) · [Research note](docs/confidence.tex)
 </details>
 
 ## Try it yourself
