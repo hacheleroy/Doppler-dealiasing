@@ -39,13 +39,14 @@ def beamformer(points, elements, focus, t0, gain, sign=1):
     )
 
 
-def extract(folder, sign=1):
+def extract(folder, sign=1, *, prefetch=True):
     import h5py
     import hdf5plugin  # registers HDF5 filters
 
     r = RangeReader(folder / "flow")
-    for start in (0, 1000):
-        r.warm(start * BLOCK, (start + 10) * BLOCK)
+    if prefetch:
+        for start in (0, 1000):
+            r.warm(start * BLOCK, (start + 10) * BLOCK)
     with h5py.File(r, "r") as f:
         track = f["tracks/track_0"]
         d = track["data/raw_data"]

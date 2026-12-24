@@ -16,6 +16,27 @@ Alternating pulse intervals for ultrafast color Doppler follow [Posada et al. (2
 
 Both methods use the first 15 pulses of the historical staggered sequence. Its final interval has a third duration, so dropping it gives exactly seven pairs of each lag. This comparison isolates estimation on a fixed clock. The previous 16-pulse benchmark and flow phantom results remain below.
 
+### Does the disk result transfer to flow?
+
+**The lookup has lower mean absolute error in all six tube settings at the original start frame.** On folded voxels alone the ranking can reverse. At fourfold decimation in the 2 mm tube, MAP recovered 38 of the 129 folded orders versus 29 for lookup. On the other 225 voxels, lookup preserved 183 orders versus 154 for MAP.
+
+![Matched flow comparison for both tubes. The last panel isolates the subset that folds according to the native estimate.](results/matched/flow.png)
+
+Each pair below lists **lookup / single-tone MAP**. MAE and order agreement use all selected voxels. The final column counts correct orders only among those that fold.
+
+| Tube | Factor | Folded / selected | MAE (m/s) | Order agreement | Correct among folded |
+|---|---:|---:|---:|---:|---:|
+| 4 mm | 2 | 0 / 720 | 0.0202 / 0.0309 | 99.7% / 99.7% | — |
+| 4 mm | 4 | 2 / 720 | 0.0414 / 0.0866 | 94.4% / 87.5% | 0 / 0 |
+| 4 mm | 8 | 287 / 720 | 0.2861 / 0.3215 | 46.8% / 38.6% | 54 / 49 |
+| 2 mm | 2 | 6 / 354 | 0.0382 / 0.0653 | 98.6% / 95.5% | 4 / 4 |
+| 2 mm | 4 | 129 / 354 | 0.2050 / 0.2269 | 59.9% / 54.2% | 29 / 38 |
+| 2 mm | 8 | 234 / 354 | 0.3691 / 0.3938 | 24.0% / 15.8% | 44 / 16 |
+
+**Start-frame sensitivity.** We repeated the comparison at the same 32 starts (0–31) for every factor, keeping the mask and reference fixed. Lookup had lower overall MAE at every start for the 4 mm tube. For 2 mm it won at 32, 25 and 18 starts for factors 2, 4 and 8. Among the 129 folded voxels at factor 4, MAP had lower MAE at 18 starts. These packets overlap and the voxels are spatially correlated. They do not provide independent replicates.
+
+[Flow results by subset and start frame](results/matched/flow.json) · [Resolve Stroke data and attribution](#does-staggered-timing-work-on-measured-signals)
+
 <details>
 <summary>Dual-PRF rule, simulation controls and reproduction</summary>
 
@@ -28,11 +49,11 @@ For 4,096 noisy tones per factor at 5–30 dB SNR, correct order at factor 8 rea
 ```bash
 python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-experimental.txt
-python matched.py ../matched-cache
+python matched.py ../matched-cache --flow
 python -m unittest test_matched
 ```
 
-The optional `--flow` flag runs the same comparison on the Resolve Stroke phantom using the historical extraction code. Only the disk and simulated tones are included in the matched results here.
+The `--flow` flag adds the Resolve Stroke phantom to the disk and synthetic controls. Omit it for the original disk-only replay with simulated tones. Use a fresh cache or reuse the same source revision. The flow replay uses the 144-frame clips, 4 kHz reference, coherence threshold and gain mask described below. Index 10 (zero-based) is the original packet start in the second clip. Subtract the mean of each 15-pulse packet before either estimator. The velocity reference is the lag-one estimate on the full centred clip. It shares data with the packets and may itself alias. These errors quantify agreement with that reference.
 
 [Code](matched.py) · [Metrics](results/matched/metrics.json) · [Original PyMUST disk data](https://github.com/creatis-ULTIM/PyMUST/blob/fe73cc3911a51b48b36095c2e0ad29c266532447/examples/data/PWI_disk.mat)
 

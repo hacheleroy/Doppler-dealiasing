@@ -37,7 +37,7 @@ def tone(y, k):
     return x[spec.argmax(1)], mass
 
 
-def evaluate(y, x, k, vmax):
+def evaluate(y, x, k, vmax, *, strata=False):
     lut = lookup(y, k)
     point, p = tone(y, k)
     truth = labels(x, k)
@@ -49,6 +49,27 @@ def evaluate(y, x, k, vmax):
             mae=float(vmax * np.mean(abs(v - x))),
             order_accuracy=ok.mean(),
             folded_accuracy=ok[fold].mean() if fold.any() else None,
+        )
+        if strata:
+            out[name]["correct"] = int(ok.sum())
+            for subset, mask in [("folded", fold), ("unfolded", ~fold)]:
+                out[name][subset] = dict(
+                    count=int(mask.sum()),
+                    correct=int(ok[mask].sum()),
+                    mae=(
+                        float(vmax * np.mean(abs(v[mask] - x[mask])))
+                        if mask.any()
+                        else None
+                    ),
+                )
+    if strata:
+        # Count strict per-voxel wins without treating voxels as independent trials.
+        diff = abs(lut - x) - abs(point - x)
+        out["paired"] = dict(
+            lookup_closer=int((diff < 0).sum()),
+            map_closer=int((diff > 0).sum()),
+            ties=int((diff == 0).sum()),
+            mean_lookup_minus_map=float(vmax * diff.mean()),
         )
     out["posterior_order_accuracy"] = (p.argmax(1) == truth).mean()
     out["posterior_brier"] = np.mean(
@@ -72,6 +93,44 @@ def synthetic(k):
     )
 
 
+def shift_check(clip, reference, k, vmax):
+    """Same 32 starts for all factors. Overlap precludes independent replication."""
+    count = 144 - 14 * 8
+    if clip.shape != (len(reference), 144):
+        raise ValueError("Expected 144 native frames per voxel")
+    errors = []
+    for start in range(count):
+        y = packet(clip[:, start:], k, True)
+        a, b = lookup(y, k), tone(y, k)[0]
+        errors.append([abs(v - reference) for v in (a, b)])
+    errors = np.asarray(errors)
+    folded = labels(reference, k) != k // 2
+    result = shift_summary(vmax * errors.mean(-1))
+    for key, sel in [("folded", folded), ("unfolded", ~folded)]:
+        result[key] = (
+            shift_summary(vmax * errors[:, :, sel].mean(-1)) if sel.any() else None
+        )
+    return result
+
+
+def shift_summary(values):
+    count = len(values)
+    delta = values[:, 0] - values[:, 1]
+    return dict(
+        first=0,
+        last=count - 1,
+        lookup_lower=int((delta < 0).sum()),
+        map_lower=int((delta > 0).sum()),
+        ties=int((delta == 0).sum()),
+        mean_lookup=float(values[:, 0].mean()),
+        mean_map=float(values[:, 1].mean()),
+        min_delta=float(delta.min()),
+        max_delta=float(delta.max()),
+        lookup=values[:, 0].tolist(),
+        map=values[:, 1].tolist(),
+    )
+
+
 def measured(folder, flow):
     path = folder / "disk.mat"
     if not path.exists():
@@ -88,8 +147,10 @@ def measured(folder, flow):
 
         cache = folder / "clip.npz"
         if not cache.exists():
-            np.savez(cache, clips=extract(folder)[0])
+            np.savez(cache, clips=extract(folder, prefetch=False)[0])
         clips = np.load(cache)["clips"]
+        if clips.shape != (2, 3200, 144) or not np.isfinite(clips).all():
+            raise ValueError("Invalid Resolve Stroke clip cache")
         z = clips - clips.mean(-1, keepdims=True)
         c = corr(z[1])
         power = (abs(z) ** 2).mean(-1)
@@ -103,8 +164,91 @@ def measured(folder, flow):
                     np.angle(c[use]) / np.pi,
                     k,
                     NYQ,
+                    strata=True,
+                )
+                out[f"{name} / {k}"]["start_check"] = shift_check(
+                    clips[1, use], np.angle(c[use]) / np.pi, k, NYQ
                 )
     return out
+
+
+def plot_flow(rows):
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.8), layout="constrained")
+    names = [f"{d} mm / {k}" for d in (4, 2) for k in (2, 4, 8)]
+    for j, (ax, title, xlabel) in enumerate(
+        zip(
+            axes,
+            [
+                "A   All selected voxels",
+                "B   Native order recovered",
+                "C   Folded voxels only",
+            ],
+            ["Mean absolute error (m/s)", "Order agreement (%)", "Order agreement (%)"],
+        )
+    ):
+        for dy, method, label, color, marker in [
+            (-0.12, "lookup", "Dual-PRF lookup", "#126d76", "o"),
+            (0.12, "map", "Tone MAP", "#c45123", "s"),
+        ]:
+            vals = [rows[n][method] for n in names]
+            points = [
+                (
+                    v["mae"]
+                    if j == 0
+                    else (
+                        100 * v["order_accuracy"]
+                        if j == 1
+                        else (
+                            100 * v["folded_accuracy"]
+                            if v["folded_accuracy"] is not None
+                            else np.nan
+                        )
+                    )
+                )
+                for v in vals
+            ]
+            ax.scatter(
+                points,
+                np.arange(6) + dy,
+                color=color,
+                s=34,
+                marker=marker,
+                label=label,
+                zorder=3,
+            )
+        labels_ = [
+            (
+                n.replace(" / ", "  ×")
+                if j == 0
+                else f"n = {rows[n]['folded']}" if j == 2 else ""
+            )
+            for n in names
+        ]
+        ax.set_yticks(range(6), labels_)
+        ax.set(title=title, xlabel=xlabel, ylim=(5.55, -0.55))
+        if j:
+            ax.set_xlim(-4, 104)
+            ax.set_xticks([0, 25, 50, 75, 100])
+        else:
+            ax.set_xlim(left=0)
+        ax.tick_params(axis="y", length=0)
+        ax.axhline(2.5, color="#9ba8b5", lw=0.8)
+        ax.grid(axis="x", alpha=0.22)
+        ax.spines[["right", "top", "left"]].set_visible(False)
+    for i, key in enumerate(names):
+        if not rows[key]["folded"]:
+            axes[2].text(
+                50,
+                i,
+                "No folded voxels",
+                ha="center",
+                va="center",
+                color="#526578",
+                fontsize=9,
+            )
+    axes[0].legend(loc="upper right", fontsize=8, frameon=False)
+    fig.savefig(OUT / "flow.png", dpi=160)
+    plt.close(fig)
 
 
 def main(folder, flow):
@@ -112,7 +256,24 @@ def main(folder, flow):
     OUT.mkdir(exist_ok=True, parents=True)
     s = {str(k): synthetic(k) for k in [2, 4, 8]}
     r = measured(folder, flow)
-    result = {"synthetic": s, "measured": r}
+    if flow:
+        tubes = {k: v for k, v in r.items() if not k.startswith("Disk")}
+        from flow_data import URL
+
+        report = {
+            "source": URL,
+            "packet_size": 15,
+            "first_frame_in_clip": 10,
+            "reference_frames": 144,
+            "starts": [0, 16000],
+            "units": "m/s",
+            "measured": tubes,
+        }
+        (OUT / "flow.json").write_text(
+            json.dumps(report, indent=2, allow_nan=False) + "\n"
+        )
+        plot_flow(tubes)
+    result = {"synthetic": s, "measured": {"Disk / 2": r["Disk / 2"]}}
     (OUT / "metrics.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )
@@ -125,7 +286,13 @@ def main(folder, flow):
     fig, axs = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
     for ax, rows, metric, label, title in [
         (axs[0], s, "order_accuracy", "Correct order (%)", "Simulated tones"),
-        (axs[1], r, "mae", "Mean absolute error (m/s)", "Native-rate agreement"),
+        (
+            axs[1],
+            result["measured"],
+            "mae",
+            "Mean absolute error (m/s)",
+            "Native-rate agreement",
+        ),
     ]:
         xx = np.arange(len(rows))
         for offset, name, color, legend in [
@@ -137,12 +304,7 @@ def main(folder, flow):
                 for v in rows.values()
             ]
             ax.bar(xx + offset, yy, width=0.36, label=legend, color=color)
-        ax.set_xticks(
-            xx,
-            rows.keys(),
-            rotation=34 if len(rows) > 3 else 0,
-            ha="right" if len(rows) > 3 else "center",
-        )
+        ax.set_xticks(xx, rows.keys())
         ax.set(
             ylabel=label,
             title=title,
