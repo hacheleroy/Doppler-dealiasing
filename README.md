@@ -4,6 +4,38 @@
 
 [Four-pulse simulation](#what-do-four-consecutive-echoes-tell-us) · [Measured signals](#does-the-model-transfer-to-measured-echoes) · [Timing controls](#how-does-changing-the-clock-affect-aliasing) · [Demo](demo.ipynb)
 
+## Can four measured echoes predict a fifth?
+
+A generative model of tissue, blood and noise predicted the fifth complex echo more accurately than repeating the fourth in **all 16 packets in each tube**. The disk favoured raw Kasai. Learning fixed mixture weights on the disk hurt echo prediction in both tubes.
+
+![Velocity agreement, fifth echo prediction and packet variability](results/packet/packet.png)
+
+| Recording | Packets | Selected pixels | Velocity MAE in m/s, raw / centred / Bayes / learned | Fifth-echo error relative to persistence, same order |
+|---|---:|---:|---|---|
+| PyMUST disk | 4 | 2679 / 2679 | .038 / .104 / .050 / .061 | .181 / .418 / .203 / .236 |
+| Resolve Stroke 4 mm | 16 | 612 / 620 | .086 / .230 / .084 / .079 | 1.025 / 1.242 / .748 / 1.270 |
+| Resolve Stroke 2 mm | 16 | 80 / 216 | .237 / .122 / .086 / .211 | 1.054 / .630 / .609 / .927 |
+
+**Selection changes the ranking.** Velocity measures agreement with a later lag estimate on coherent pixels. On all 216 pixels of the smaller tube, centred Kasai beats Bayes (.169 vs .186 m/s). Echo errors use every pixel in each ROI. A forecast can be checked directly, whereas the lag estimate is a proxy for velocity. Packets share the recording and the reference. This fixed-rate test only covers one Nyquist interval.
+
+<details>
+<summary>Model, split and reproduction</summary>
+
+We split the first 20 disk or 80 tube frames into non-overlapping groups of five. Frames 20–31 or 80–143 supply a separate velocity reference. We use raw disk IQ with late coherence above .95 and power above the median, and centred tube IQ for the reference with coherence above .8 for selection.
+
+For each of 49 velocities, a complex Gaussian process combines static tissue, rotating decorrelating blood and white noise. Integrating out power with a log-uniform prior gives a heavy-tailed forecast. Bayes weights 24 covariance settings by their four-echo evidence under equal prior odds. The learned alternative fits constant weights to fifth-echo predictive densities on the other domain (disk for tubes, equally weighted tubes for disk). The two approaches use the same component forecasts. The earlier conditional flow remains a separate benchmark.
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-experimental.txt
+python -m unittest test_packet_posterior
+python packet_posterior.py ../packet-cache
+```
+
+[Model and evaluation](packet_posterior.py) · [Per-packet scores, interval checks and mixture weights](results/packet/metrics.json). The script reads the public recordings described below and caches data outside the repository.
+
+</details>
+
 ## What do four consecutive echoes tell us?
 
 At fixed PRF, the same phase can represent several speeds. In this pilot the two networks see identical local IQ features. They estimate axial velocity and the complex blood echo at the end of each packet. The residual contains tissue **and** noise. Neither model receives a vessel mask at inference.
