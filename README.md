@@ -388,3 +388,7 @@ python figures.py
 </details>
 
 [All 30 test settings and results](results/metrics.csv) · [Simulation code](benchmark.py)
+
+## Code licence
+
+The original project code is available under the [MIT License](LICENSE). Third-party software, datasets and derived data retain their respective licences and attribution requirements.
