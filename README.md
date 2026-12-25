@@ -1,10 +1,81 @@
-# Doppler dealiasing in ultrasound
+# Doppler imaging from short ultrasound ensembles
+
+**How much can we infer from four consecutive echoes when tissue and blood move together?** We test fixed-rate imaging first and keep pulse timing as a separate acquisition control.
+
+[Four-pulse simulation](#what-do-four-consecutive-echoes-tell-us) · [Measured signals](#does-the-model-transfer-to-measured-echoes) · [Timing controls](#how-does-changing-the-clock-affect-aliasing) · [Demo](demo.ipynb)
+
+## What do four consecutive echoes tell us?
+
+At fixed PRF, the same phase can represent several speeds. In this pilot the two networks see identical local IQ features. They estimate axial velocity and the complex blood echo at the end of each packet. The residual contains tissue **and** noise. Neither model receives a vessel mask at inference.
+
+![Velocity estimates on the first synthetic field, with and without neighbourhood structure](results/short/context.png)
+
+With four pulses the CNN achieved **0.130 m/s RMSE** inside simulated vessels. Raw lag-one Doppler gave 0.225 m/s and the mean of the conditional flow gave 0.185 m/s. Randomly moving whole pixel time series and undoing the permutation after prediction raised CNN error to 0.224 m/s. This checks sensitivity to neighbourhoods. Scrambled images are outside the training distribution.
+
+![Velocity and blood errors by ensemble length, with coverage split by folding](results/short/short.png)
+
+The 90% flow interval covered **90.1%** of unfolded velocities and **68.3%** of folded velocities at four pulses. At two pulses folded coverage fell to 21.0%. The simulations supply ground truth for these diagnostics. A fixed clock cannot distinguish two identical phase histories without additional assumptions.
+
+<details>
+<summary>Simulation, training and uncertainty</summary>
+
+We simulate 32 × 32 beamformed complex fields at 4 kHz and 5 MHz (Nyquist ±0.308 m/s). Curved vessels have asymmetric parabolic profiles with a slow velocity ramp. Blood follows complex autoregressive dynamics. Two moving tissue components share a spatial phase gradient. The primary tissue component spans 0–60 dB above blood in nominal power. The Gaussian speckle correlation kernel is fixed with depth. This is a signal model with correlated innovations, not a wave solver.
+
+Six batches of 128 training fields (seeds 72001–72006) and 96 independent test fields (71601) supply nested prefixes. We compare raw and centred lag-one estimators, lag one after removing one global SVD component, a two-pole least-squares pencil from four samples onward, and the lag-one estimate on blood alone. The latter still wraps. Centring two echoes forces opposite samples, making their phase uninformative.
+
+Each network receives the packet length and five summaries of the original IQ and its first two differences (log RMS, complex lag correlation and last complex value in the final echo's phase frame). The CNN directly predicts three channels. Conditional flow matching learns a velocity field along straight paths from independent Gaussian noise to these same targets. Both use a 9 × 9 receptive field and nine epochs. We use 32 joint draws and 10 Euler steps. The interval is the empirical 5–95% range. Finite draws, one training seed and model mismatch can all affect calibration.
+
+Score velocity against the average over the observed phase increments. Pool squared errors over vessel pixels. The separation metric divides the last-echo blood error norm by the true blood norm. The Brier score concerns crossing either Nyquist boundary. CRPS uses two independent halves of the draws for its pairwise term. Pixels and nested lengths are dependent.
+
+[Classical controls](results/short/controls.json) · [Networks and coverage](results/short/learned.json) · [Context and sign reversal](results/short/context.json)
+
+</details>
+
+## Does the model transfer to measured echoes?
+
+The simulated advantage disappears on these recordings. Both frozen networks give larger velocity errors than the best simple estimator on every recording. Splitting the receive aperture slightly improves the centred rule on the 2 mm tube and degrades it on the 4 mm tube.
+
+![Four consecutive pulses predict velocity and the next complex echo](results/short/transfer.png)
+
+| Recording | Selected / ROI | Raw Kasai | Centred | Split phase | CNN | Flow mean |
+|---|---:|---:|---:|---:|---:|---:|
+| Disk | 2,839 / 2,839 | 0.038 | 0.093 | — | 0.264 | 0.209 |
+| 4 mm | 620 / 620 | 0.088 | 0.206 | 0.210 | 0.312 | 0.185 |
+| 2 mm | 97 / 216 | 0.241 | 0.086 | 0.083 | 0.700 | 0.592 |
+
+MAE in m/s relative to a later estimate from the same recording. On the 4 mm tube a zero velocity estimate already scores 0.088 m/s. In the 2 mm tube, extending the evaluation to the full geometric ROI raises split-phase error to 0.113 m/s. Full results include the split CNN and the persistence baseline.
+
+<details>
+<summary>Disjoint frames, receive controls and reproduction</summary>
+
+Use frames 0–3 of the PyMUST disk and the Resolve Stroke clip beginning at frame 16000, then forecast frame 4. Frames 8 onward provide the lag-one reference (centred in the tubes). The disk retains high coherence (>0.95) and above-median power on those later frames. Each tube uses a 64 × 96 x–z section at the median mask coordinates, restricted to the supplied tube mask. Velocity comparisons additionally select late coherence >0.8. The inputs have no prior clutter filtering. Scale each image series by its median per-pixel RMS first difference over the input packet. Networks operate in native Nyquist units. Domain shifts include amplitude, geometry, spectral content and acquisition frequency.
+
+Split phase adds the two normalized, centred lag correlations before reading the phase. The split CNN averages two separate predictions. Both use the same emissions, with 128 elements per half. This is a receive split pilot on a matrix array. Each learned forecast rotates the inferred last blood echo with its paired velocity and holds the residual fixed. Mean predictions are scored by complex error norm over the whole ROI relative to repeating frame 3. One packet per recording, temporal dependence and possible native aliasing preclude absolute velocity validation.
+
+Use Python 3.12. Training creates two local weights files. The final command fetches only the relevant public ranges and the disk file. Source links, licences and author credits appear in the [original experimental study](#does-staggered-timing-work-on-measured-signals).
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-experimental.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+python short_iq.py
+python short_flow.py
+python short_context.py
+python short_transfer.py ../short-cache
+python -m unittest test_short
+```
+
+[Measured metrics](results/short/transfer.json) · [Replay](short_transfer.py) · [Training and sampling](short_flow.py)
+
+</details>
+
+## How does changing the clock affect aliasing?
 
 Blood flowing in opposite directions can produce the same Doppler reading. In this simulation, **−0.216 m/s and +0.400 m/s look identical** when an ultrasound probe sends 4,000 pulses per second. This ambiguity is called *aliasing*.
 
 Can we tell the velocities apart by changing the time between pulses? This project tests that idea at a single simulated image pixel, where echoes from blood mix with tissue motion and noise.
 
-[New PyTorch benchmark](#can-a-classifier-predict-its-own-errors) · [Run the short demo](demo.ipynb)
+[Error detection benchmark](#can-a-classifier-predict-its-own-errors) · [Run the short demo](demo.ipynb)
 
 Alternating pulse intervals for ultrafast color Doppler follow [Posada et al. (2016)](https://doi.org/10.1109/TMI.2016.2518638). Here we study how reliably we can infer the alias order when the signal model changes.
 

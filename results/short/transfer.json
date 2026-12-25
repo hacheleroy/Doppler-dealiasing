@@ -1,0 +1,133 @@
+{
+  "Disk": {
+    "shape": [
+      101,
+      101,
+      32
+    ],
+    "selected": 2839,
+    "roi": 2839,
+    "nyquist": 0.74,
+    "scores": {
+      "persistence": {
+        "mae_m_s": 0.26687581149733736,
+        "full_roi_mae": 0.26687581149733736,
+        "next_iq_error_ratio": 1.0
+      },
+      "Kasai": {
+        "mae_m_s": 0.037815417150258546,
+        "full_roi_mae": 0.037815417150258546,
+        "next_iq_error_ratio": 0.18314809355858483
+      },
+      "centred": {
+        "mae_m_s": 0.09330438171961092,
+        "full_roi_mae": 0.09330438171961092,
+        "next_iq_error_ratio": 0.4171493422854202
+      },
+      "CNN": {
+        "mae_m_s": 0.26360236916306523,
+        "full_roi_mae": 0.26360236916306523,
+        "next_iq_error_ratio": 0.9495121247587248
+      },
+      "flow": {
+        "mae_m_s": 0.2088995656214802,
+        "full_roi_mae": 0.2088995656214802,
+        "next_iq_error_ratio": 0.9400600761102688
+      }
+    }
+  },
+  "4 mm": {
+    "shape": [
+      64,
+      96,
+      144
+    ],
+    "selected": 620,
+    "roi": 620,
+    "nyquist": 0.7581538461538462,
+    "scores": {
+      "persistence": {
+        "mae_m_s": 0.08801662921905518,
+        "full_roi_mae": 0.08801662921905518,
+        "next_iq_error_ratio": 1.0
+      },
+      "Kasai": {
+        "mae_m_s": 0.08812449872493744,
+        "full_roi_mae": 0.08812449872493744,
+        "next_iq_error_ratio": 1.0150961875915527
+      },
+      "centred": {
+        "mae_m_s": 0.2059260457754135,
+        "full_roi_mae": 0.2059260457754135,
+        "next_iq_error_ratio": 1.2867580652236938
+      },
+      "CNN": {
+        "mae_m_s": 0.3116825222969055,
+        "full_roi_mae": 0.3116825222969055,
+        "next_iq_error_ratio": 1.1489465236663818
+      },
+      "flow": {
+        "mae_m_s": 0.18488773703575134,
+        "full_roi_mae": 0.18488773703575134,
+        "next_iq_error_ratio": 1.1384981870651245
+      },
+      "split CNN": {
+        "mae_m_s": 0.24013391137123108,
+        "full_roi_mae": 0.24013391137123108,
+        "next_iq_error_ratio": 1.1300499439239502
+      },
+      "split phase": {
+        "mae_m_s": 0.20959146320819855,
+        "full_roi_mae": 0.20959146320819855,
+        "next_iq_error_ratio": 1.3922566175460815
+      }
+    }
+  },
+  "2 mm": {
+    "shape": [
+      64,
+      96,
+      144
+    ],
+    "selected": 97,
+    "roi": 216,
+    "nyquist": 0.7581538461538462,
+    "scores": {
+      "persistence": {
+        "mae_m_s": 0.2561134397983551,
+        "full_roi_mae": 0.3702373802661896,
+        "next_iq_error_ratio": 1.0
+      },
+      "Kasai": {
+        "mae_m_s": 0.24047723412513733,
+        "full_roi_mae": 0.3361859917640686,
+        "next_iq_error_ratio": 1.0726829767227173
+      },
+      "centred": {
+        "mae_m_s": 0.08606719225645065,
+        "full_roi_mae": 0.1577751636505127,
+        "next_iq_error_ratio": 0.6270434856414795
+      },
+      "CNN": {
+        "mae_m_s": 0.7001656293869019,
+        "full_roi_mae": 0.5486903190612793,
+        "next_iq_error_ratio": 0.961279571056366
+      },
+      "flow": {
+        "mae_m_s": 0.5915896892547607,
+        "full_roi_mae": 0.6081407070159912,
+        "next_iq_error_ratio": 0.9326697587966919
+      },
+      "split CNN": {
+        "mae_m_s": 0.5357033610343933,
+        "full_roi_mae": 0.47474148869514465,
+        "next_iq_error_ratio": 0.913693368434906
+      },
+      "split phase": {
+        "mae_m_s": 0.0829581618309021,
+        "full_roi_mae": 0.11299490928649902,
+        "next_iq_error_ratio": 0.617534339427948
+      }
+    }
+  }
+}
