@@ -4,6 +4,46 @@
 
 [Four-pulse simulation](#what-do-four-consecutive-echoes-tell-us) · [Measured signals](#does-the-model-transfer-to-measured-echoes) · [Timing controls](#how-does-changing-the-clock-affect-aliasing) · [Demo](demo.ipynb)
 
+## How uncertain is the spectrum after four echoes?
+
+**We now sample entire spectra conditioned on four complex echoes.** A normalizing flow learns the joint distribution of power across frequency bins. Adding one ULMShare acquisition to the training set improved prediction on two held-out animals and degraded it on the 4 mm tube. All three training seeds showed this tradeoff.
+
+![Predictive score, 90 percent coverage and width on five test regions](results/generative/density.png)
+
+| Test region | Packets | Flow, tubes only | Neighbors, mixed | Flow, mixed | Mixed flow coverage |
+|---|---:|---:|---:|---:|---:|
+| 4 mm | 2,480 | 0.335 | 0.368 | 0.362 | 82.3% |
+| 2 mm | 864 | 0.430 | 0.438 | 0.421 | 81.4% |
+| Disk | 1,653 | 0.518 | 0.535 | 0.524 | 79.2% |
+| Mouse 11 | 1,875 | 0.443 | 0.351 | 0.333 | 95.3% |
+| Mouse 12 | 1,875 | 0.430 | 0.347 | 0.330 | 93.9% |
+
+The three model columns give energy scores on square-root power for seed 771. Lower scores are better. The control resamples observed spectra from the 32 nearest prefixes. The last column reports coverage of nominal 90% intervals for the fraction of total non-DC power at strictly positive frequencies, excluding Nyquist from the numerator. The mixed model gives wider intervals on the mice. Across seeds, coverage there ranged from 93.7% to 96.3%, compared with 56.3% to 68.3% for tube-only training.
+
+![Observed spectral power and pointwise predictive intervals for the first packet of three test sets](results/generative/examples.png)
+
+Six affine coupling layers transform Gaussian noise into log ratios of the 27 non-DC powers of echoes 5–32. Each prediction uses 96 draws. The model learns from the measured continuation without velocity labels. The examples show pointwise intervals for individual bins. The mixed model misses the sharp disk peak in the illustrated packet.
+
+**Data split.** Resolve Stroke tubes share one recording, with 128 frames each starting at 16000 for training and 18000 for testing. Mixed training also uses mouse 10. The PyMUST rotating disk and mice 11 and 12 are held out entirely. ULMShare acquisition 1 contributes the first 96 beamformed frames sampled on a fixed grid without clutter filtering. These are contrast-enhanced recordings with tissue and microbubble signals. The target measures total spectral power after removing DC. The experiment cannot establish blood-specific velocity calibration. Neighboring pixels and packets are correlated.
+
+<details>
+<summary>Reproduction and credits</summary>
+
+Use the experimental Python dependencies below. Prepare the three IQ arrays once with the companion [ULMShare replay](https://github.com/hacheleroy/SB-ULM-tracking/blob/3db15aac759a7cb019f43f3bc87c5f358bae2a99/src/sbulm/gap_bridge.py). Data credits for [ULMShare, Rauby et al.](https://arxiv.org/abs/2606.07851), [Open-H-RF conversion](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/ulmshare) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original disk and tube sources are credited below.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+# From this repository with SB-ULM-tracking checked out alongside it
+PYTHONPATH=../SB-ULM-tracking/src python -m sbulm.gap_bridge ../mouse-cache
+python -m unittest test_spectrum_flow
+python spectrum_flow.py ../packet-cache ../mouse-cache
+python replicate_flow.py ../packet-cache ../mouse-cache
+```
+
+[All scores and shuffled controls](results/generative/density.json) · [Three initializations](results/generative/seeds.json) · [Implementation](spectrum_flow.py)
+
+</details>
+
 ## Can four echoes predict a longer sequence?
 
 **Predicting the spectrum was easier than predicting the exact waveform.** In two tubes of the public [ResolveStroke flow phantom](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/resolvestroke), a network trained to predict spectral power beat both a four-echo FFT and the average training spectrum. The signal generator beat the four-echo mean in the larger tube only.
