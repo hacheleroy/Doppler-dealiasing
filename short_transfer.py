@@ -12,7 +12,7 @@ from resolve import beamformer, NYQ
 from flow_data import RangeReader
 
 
-def tubes(cache):
+def tubes(cache, start=16000):
     import h5py, hdf5plugin
 
     r = RangeReader(cache / "flow")
@@ -40,7 +40,7 @@ def tubes(cache):
             )
             left = a.multiply(np.tile(elem[:, 0] < 0, 320)).tocsr()
             left.eliminate_zeros()
-            raw = data[16000:16144, 0].astype("f")
+            raw = data[start : start + 144, 0].astype("f")
             raw = np.ascontiguousarray(
                 (raw[..., 0] + 1j * raw[..., 1]).reshape(len(raw), -1).T
             )

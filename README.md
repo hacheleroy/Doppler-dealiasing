@@ -1,8 +1,60 @@
-# Doppler imaging from short ultrasound ensembles
+# Generative Doppler
 
 **How much can we infer from four consecutive echoes when tissue and blood move together?** We test fixed-rate imaging first and keep pulse timing as a separate acquisition control.
 
 [Four-pulse simulation](#what-do-four-consecutive-echoes-tell-us) · [Measured signals](#does-the-model-transfer-to-measured-echoes) · [Timing controls](#how-does-changing-the-clock-affect-aliasing) · [Demo](demo.ipynb)
+
+## Can four echoes predict a longer sequence?
+
+**Predicting the spectrum was easier than predicting the exact waveform.** In two tubes of the public [ResolveStroke flow phantom](https://huggingface.co/datasets/nvidia/Open-H-RF/tree/main/resolvestroke), a network trained to predict spectral power beat both a four-echo FFT and the average training spectrum. The signal generator beat the four-echo mean in the larger tube only.
+
+### P0 · Conditional IQ generation
+
+We observe four complex samples per pixel and draw 64 possible continuations to a total of 32, 64 or 128 echoes. We sample one velocity, tissue power, decorrelation rate, noise level and power scale per path. Conditioning the initial blood and tissue states on the four observations preserves temporal dependence. A network trained to predict echo five adjusts the mixture probabilities.
+
+![Waveform error, predictive score and spectral divergence by horizon](results/generative/sequences.png)
+
+At 128 echoes, the forecast error relative to repeating echo four was **0.856 vs 0.942** for the four-echo mean in the 4 mm tube and **0.882 vs 0.850** in the 2 mm tube. Nominal 90% intervals covered 84.0% and 79.7% of the measured real components. The generator is overconfident.
+
+### P1 · Predicting spectral power
+
+| Prediction for echoes 5–128 | 4 mm | 2 mm |
+|---|---:|---:|
+| Four-echo FFT | 0.496 | 0.219 |
+| Mean spectrum of generated paths | 0.291 | 0.201 |
+| Mean training spectrum | 0.197 | 0.186 |
+| Direct network, shuffled across pixels | 0.213 | 0.219 |
+| Direct network, matched pixels | **0.184** | **0.166** |
+
+Lower Jensen–Shannon divergence in nats is better. Each pixel is scored against its own measured continuation. We subtract the temporal mean and normalize the 128-bin periodogram to unit mass. Residual tissue and noise can contribute. The graph shows spatial averages, which can hide prediction errors at individual pixels.
+
+![Average measured and predicted spectra at 128 echoes](results/generative/spectral.png)
+
+The training window starts at index 16000 in each tube. P0 uses eight five-echo packets. P1 uses 128 frames to train a separate network for each horizon and averages three random initializations. Testing starts at 18000 with one shared prefix per pixel and nested horizons. Pixels are correlated and both windows come from the same recording. Generalization to another acquisition and recovery of a calibrated blood velocity remain open.
+
+### P2 and P3 · What can four pulses identify?
+
+![Blood and tissue errors under motion and alias order accuracy](results/generative/controls.png)
+
+- **Component separation.** With moving tissue at 100 times the blood power, integrating over nine drift values reduced relative blood IQ error from 2.210 (static model) and 1.737 (temporal centering) to 0.561. With stationary tissue, assuming zero motion did best (0.478 vs 0.554). This simulation uses 2,048 packets per condition and known power and correlation parameters.
+- **Alias order.** Under equal prior probabilities for orders −1, 0 and +1, uniform times [0, 1, 2, 3] leave all three likelihoods identical. Changing the times to [0, 0.75, 2.25, 3] raised accuracy from 33.3% to 44.1% and lowered the Brier score from 0.667 to 0.617 across 3,072 simulated packets. Experimental de-aliasing remains unverified.
+
+<details>
+<summary>Reproduce P0–P3 and inspect the scores</summary>
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-experimental.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_generative
+python generative.py ../packet-cache
+python spectral_control.py ../packet-cache
+python identifiability.py
+```
+
+[IQ forecasts](results/generative/sequences.json) · [Spectral controls](results/generative/spectral.json) · [Simulation controls](results/generative/controls.json)
+
+</details>
 
 ## Can prediction teach a model to adapt to a new tube?
 
