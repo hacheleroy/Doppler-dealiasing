@@ -4,6 +4,43 @@
 
 [Four-pulse simulation](#what-do-four-consecutive-echoes-tell-us) · [Measured signals](#does-the-model-transfer-to-measured-echoes) · [Timing controls](#how-does-changing-the-clock-affect-aliasing) · [Demo](demo.ipynb)
 
+## Can prediction teach a model to adapt to a new tube?
+
+**Local self-supervision helped on both tubes. Direct transfer hurt on both.** The model sees four echoes and learns the predictive distribution of a fifth. It uses no velocity labels. With eight local training packets, both the predictive log score and the complex forecast error improved over the analytical Bayes baseline on each of six later packets per tube.
+
+![Predictive log score and echo error relative to the analytical model](results/self_supervised/adapt.png)
+
+| Training data | 4 mm log gain | 4 mm IQ error | 2 mm log gain | 2 mm IQ error |
+|---|---:|---:|---:|---:|
+| Analytical Bayes | 0 | 0.726 | 0 | 0.553 |
+| Other tube | −0.295 | 0.829 | −0.150 | 0.593 |
+| Other tube + two local packets | +0.186 | 0.656 | +0.133 | 0.526 |
+| Two local packets alone | +0.179 | 0.661 | +0.171 | 0.525 |
+| Eight local packets | +0.237 | 0.644 | +0.232 | 0.509 |
+
+The log gain is in nats per pixel and echo. IQ error is the error norm divided by that of repeating echo four. The two-packet experiment followed the failed direct transfer test and reuses its evaluation set. Pretraining has no consistent advantage over fitting locally. The two tubes come from one acquisition. A new recording is needed to test generalization.
+
+<details>
+<summary>Splits, prior correction and transfer to the rotating disk</summary>
+
+A small network observes normalized complex Gram matrices before and after centring, plus the relative size of the centred signal. It adjusts the log weights of 24 analytical predictive densities. Training maximizes the regularized log density of the withheld echo. A constant correction trained locally gave error ratios of 0.661 and 0.527. We average three initializations per source.
+
+Resolve Stroke frames 0–39 within the clip starting at 16000 provide eight non-overlapping training packets. The two-packet variant uses frames 0–9. Frames 40–49 are unused. All tube comparisons use frames 50–79, with frames 80–143 providing a later velocity reference. On all ROI pixels, eight local packets reduced velocity disagreement from 0.084 to 0.062 m/s and from 0.182 to 0.162 m/s, respectively. This is a secondary proxy. Transferring both tube models to the PyMUST disk gave a log gain of −0.076 and an error ratio of 0.210 versus 0.181 for raw Kasai.
+
+![Direct transfer to a different tube or the rotating disk](results/self_supervised/forecast.png)
+
+```bash
+python -m pip install torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-experimental.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m unittest test_self_supervised
+python self_supervised.py ../packet-cache
+```
+
+[Training and evaluation](self_supervised.py) · [Per-packet and per-seed scores](results/self_supervised/metrics.json). See the data credits below.
+
+</details>
+
 ## Can four measured echoes predict a fifth?
 
 A generative model of tissue, blood and noise predicted the fifth complex echo more accurately than repeating the fourth in **all 16 packets in each tube**. The disk favoured raw Kasai. Learning fixed mixture weights on the disk hurt echo prediction in both tubes.
